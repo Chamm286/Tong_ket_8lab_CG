@@ -1,0 +1,22 @@
+# Build tạm / object files
+build/lab4_check.exe
+*.o
+*.obj
+*.pdb
+*.ilk
+*.exe.tmp
+
+# Log & temp
+*.log
+*.tmp
+*.bak
+
+# Hệ điều hành
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# IDE cá nhân (giữ .vscode của dự án)
+.vs/
+.idea/
+*.user

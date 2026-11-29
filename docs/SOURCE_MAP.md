@@ -1,0 +1,88 @@
+# Bản đồ dòng mã nguồn hiện tại
+
+Các mốc dưới đây trỏ tới **dòng khai báo hàm trong source hiện tại**. Một số phần giao diện
+được bổ sung sau khi soạn câu trả lời, nên nếu mốc dòng ở thân một câu hỏi không khớp, hãy
+dùng bảng này và chuỗi Ctrl+F tương ứng để mở đúng hàm. Bảng này cũng được đưa vào PDF vấn đáp.
+
+## Lab 1 — Raster đường và đường cong
+
+| Chủ đề | Dòng | Ctrl+F |
+|---|---:|---|
+| Pixel và batch | 329, 340 | `static void putPixel` |
+| Bresenham | 357 | `static void drawLineBresenham` |
+| Midpoint circle | 404 | `static void drawCircleMidpoint` |
+| Midpoint ellipse | 444 | `static void drawEllipseMidpoint` |
+| Parabol / hyperbol / sin-cos | 535, 585, 658 | `static void drawParabola` |
+| Input và callback | 1249, 1303, 1395 | `static void keyboard` |
+
+## Lab 2 — Clipping và fill
+
+| Chủ đề | Dòng | Ctrl+F |
+|---|---:|---|
+| Pixel / Bresenham | 78, 83 | `static void linePoints` |
+| Region code / Cohen-Sutherland | 106, 116 | `static bool cohenSutherland` |
+| Binary subdivision | 153, 158 | `static bool binaryClip` |
+| Boundary grid / stack fill | 218, 234, 306 | `static void iterativeBoundaryFill` |
+| Recursive span fill | 271 | `static void recursiveSpanFill` |
+| Scanline / điều phối | 325, 355 | `static void scanlineFill` |
+| Đọc polygon / tương tác | 404, 470, 618, 652 | `static bool loadPolygon` |
+
+## Lab 3 — Biến đổi 2D
+
+| Chủ đề | Dòng | Ctrl+F |
+|---|---:|---|
+| Identity / phép nhân ma trận | 35, 42 | `static Matrix3 multiply` |
+| Tịnh tiến / tỉ lệ / quay | 53, 62, 71 | `static Matrix3 translation` |
+| Áp dụng ma trận / Bresenham | 84, 91 | `static Point transformPoint` |
+| Đối xứng qua đường thẳng | 144, 435 | `static Matrix3 reflectionMatrixFromLine` |
+| Ghép phép biến đổi / render | 173, 202 | `static Matrix3 currentTransform` |
+| Chuột / bàn phím / main | 336, 403, 442 | `static void mouse` |
+
+## Lab 4 — Camera và viewing
+
+| Chủ đề | Dòng | Ctrl+F |
+|---|---:|---|
+| Vị trí camera / giới hạn góc | 227, 246 | `static Vec3 cameraEyePos` |
+| Vẽ hình chóp / lưới / trục | 702, 752, 835 | `static void drawSolidPyramid` |
+| Projection / camera arcs | 923, 1024 | `static void drawProjection` |
+| Nhãn / panel / nút | 1358, 1480, 1855 | `static void computeScreenLabels` |
+| Display / input / main | 2062, 2295, 2439, 2570 | `static void display` |
+
+## Lab 5 — Mesh và Bézier
+
+| Chủ đề | Dòng | Ctrl+F |
+|---|---:|---|
+| Tạo quad / cylinder / cone | 115, 122, 147 | `void buildCylinder` |
+| Sphere / ellipsoid / hyperboloid / toroid | 169, 202, 239 | `void buildHyperboloid` |
+| De Casteljau / Bezier patch | 270, 300, 309 | `Vec3 deCasteljau` |
+| Vẽ mesh / curve / patch | 322, 332, 400 | `void drawBezierPatch` |
+| Overlay / callback / main | 431, 475, 514, 593 | `void drawOverlay` |
+
+## Lab 6 — Khử mặt khuất
+
+| Chủ đề | Dòng | Ctrl+F |
+|---|---:|---|
+| Cross / dot / back-face | 71, 78, 206 | `face.visible = Dot` |
+| Pixel depth / barycentric raster | 93, 115 | `void RasterizeTriangle` |
+| Vẽ từng mặt / sắp xếp sâu | 151, 210 | `void DrawFace` |
+| CPU frame / controls | 171, 279, 292, 303 | `void Display` |
+
+## Lab 7 — Shading CPU
+
+| Chủ đề | Dòng | Ctrl+F |
+|---|---:|---|
+| Vector math / Lambert và specular | 66, 70, 78, 91 | `Color illuminate` |
+| Lưu pixel và depth | 154 | `void storePixel` |
+| Barycentric shading | 167 | `void rasterizeTriangle` |
+| Sphere tessellation / mode UI | 230, 284 | `void drawSphere` |
+| Callback / main | 346, 353, 363, 381 | `void keyboard` |
+
+## Lab 8 — Chóp tam giác S.ABC
+
+| Chủ đề | Dòng | Ctrl+F |
+|---|---:|---|
+| 4 đỉnh / 4 mặt | 33, 210 | `const int faceIndices[4][3]` |
+| Vector / rotation / normal | 53, 70, 84, 94 | `Vec3 Rotate` |
+| CPU depth / raster hóa tam giác | 114, 136, 183 | `void RasterizeTriangle` |
+| Back-face / Gouraud / frame | 203, 266, 269 | `void Display` |
+| Input / main | 335, 359 | `void Keyboard` |

@@ -1,0 +1,17 @@
+# Build outputs and runtime binaries
+**/build/
+**/*.exe
+**/*.dll
+**/*.o
+**/*.obj
+**/*.pdb
+**/*.ilk
+
+# Local screenshots and generated previews
+**/*.png
+
+# Editor and OS files
+**/.vscode/
+**/.idea/
+**/Thumbs.db
+**/.DS_Store
