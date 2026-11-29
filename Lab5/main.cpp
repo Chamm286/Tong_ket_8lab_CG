@@ -2,9 +2,11 @@
 #include "../common/lab_ui.h"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -50,11 +52,40 @@ struct Vertex {
 
 struct TriangleMesh {
     std::vector<Vertex> triangles;
+    std::vector<Vec3> wireEdges;
+    std::set<std::array<int, 6> > wireEdgeKeys;
 
     void addTriangle(const Vertex& a, const Vertex& b, const Vertex& c) {
         triangles.push_back(a);
         triangles.push_back(b);
         triangles.push_back(c);
+    }
+
+    void addWireEdge(const Vec3& first, const Vec3& second) {
+        Vec3 start = first;
+        Vec3 end = second;
+        std::array<int, 3> startKey = {{
+            static_cast<int>(std::lround(start.x * 100000.0f)),
+            static_cast<int>(std::lround(start.y * 100000.0f)),
+            static_cast<int>(std::lround(start.z * 100000.0f))
+        }};
+        std::array<int, 3> endKey = {{
+            static_cast<int>(std::lround(end.x * 100000.0f)),
+            static_cast<int>(std::lround(end.y * 100000.0f)),
+            static_cast<int>(std::lround(end.z * 100000.0f))
+        }};
+        if (endKey < startKey) {
+            std::swap(startKey, endKey);
+            std::swap(start, end);
+        }
+        const std::array<int, 6> key = {{
+            startKey[0], startKey[1], startKey[2],
+            endKey[0], endKey[1], endKey[2]
+        }};
+        if (wireEdgeKeys.insert(key).second) {
+            wireEdges.push_back(start);
+            wireEdges.push_back(end);
+        }
     }
 };
 
@@ -116,30 +147,47 @@ void addQuad(TriangleMesh& mesh, const Vertex& a, const Vertex& b,
              const Vertex& c, const Vertex& d) {
     mesh.addTriangle(a, d, c);
     mesh.addTriangle(a, c, b);
+    mesh.addWireEdge(a.position, b.position);
+    mesh.addWireEdge(b.position, c.position);
+    mesh.addWireEdge(c.position, d.position);
+    mesh.addWireEdge(d.position, a.position);
 }
 
 // Sample each angular slice to build the cylindrical side and two triangle-fan caps.
 void buildCylinder() {
     const int slices = 48;
+    const int stacks = 16;
     const float radius = 0.8f;
     const float bottom = -1.0f;
     const float top = 1.0f;
-    for (int i = 0; i < slices; ++i) {
-        const float a0 = 2.0f * kPi * static_cast<float>(i) / slices;
-        const float a1 = 2.0f * kPi * static_cast<float>(i + 1) / slices;
-        const float c0 = std::cos(a0), s0 = std::sin(a0);
-        const float c1 = std::cos(a1), s1 = std::sin(a1);
-        const Vertex b0 = makeVertex(radius * c0, bottom, radius * s0, c0, 0, s0);
-        const Vertex b1 = makeVertex(radius * c1, bottom, radius * s1, c1, 0, s1);
-        const Vertex t0 = makeVertex(radius * c0, top, radius * s0, c0, 0, s0);
-        const Vertex t1 = makeVertex(radius * c1, top, radius * s1, c1, 0, s1);
-        addQuad(gCylinder, b0, b1, t1, t0);
-        gCylinder.addTriangle(makeVertex(0, bottom, 0, 0, -1, 0),
-                              makeVertex(radius * c0, bottom, radius * s0, 0, -1, 0),
-                              makeVertex(radius * c1, bottom, radius * s1, 0, -1, 0));
-        gCylinder.addTriangle(makeVertex(0, top, 0, 0, 1, 0),
-                              makeVertex(radius * c1, top, radius * s1, 0, 1, 0),
-                              makeVertex(radius * c0, top, radius * s0, 0, 1, 0));
+    for (int row = 0; row < stacks; ++row) {
+        const float y0 = bottom + (top - bottom) *
+            static_cast<float>(row) / stacks;
+        const float y1 = bottom + (top - bottom) *
+            static_cast<float>(row + 1) / stacks;
+        for (int i = 0; i < slices; ++i) {
+            const float a0 = 2.0f * kPi * static_cast<float>(i) / slices;
+            const float a1 = 2.0f * kPi * static_cast<float>(i + 1) / slices;
+            const float c0 = std::cos(a0), s0 = std::sin(a0);
+            const float c1 = std::cos(a1), s1 = std::sin(a1);
+            const Vertex b0 = makeVertex(radius * c0, y0, radius * s0, c0, 0, s0);
+            const Vertex b1 = makeVertex(radius * c1, y0, radius * s1, c1, 0, s1);
+            const Vertex t0 = makeVertex(radius * c0, y1, radius * s0, c0, 0, s0);
+            const Vertex t1 = makeVertex(radius * c1, y1, radius * s1, c1, 0, s1);
+            addQuad(gCylinder, b0, b1, t1, t0);
+            if (row == 0) {
+                gCylinder.addTriangle(
+                    makeVertex(0, bottom, 0, 0, -1, 0),
+                    makeVertex(radius * c0, bottom, radius * s0, 0, -1, 0),
+                    makeVertex(radius * c1, bottom, radius * s1, 0, -1, 0));
+            }
+            if (row == stacks - 1) {
+                gCylinder.addTriangle(
+                    makeVertex(0, top, 0, 0, 1, 0),
+                    makeVertex(radius * c1, top, radius * s1, 0, 1, 0),
+                    makeVertex(radius * c0, top, radius * s0, 0, 1, 0));
+            }
+        }
     }
 }
 
@@ -156,9 +204,13 @@ void buildCone() {
         const float c1 = std::cos(a1), s1 = std::sin(a1);
         const Vec3 n0 = normalized(Vec3(c0, radius * 0.5f, s0));
         const Vec3 n1 = normalized(Vec3(c1, radius * 0.5f, s1));
-        gCone.addTriangle(Vertex(Vec3(radius * c1, bottom, radius * s1), n1),
-                          Vertex(Vec3(radius * c0, bottom, radius * s0), n0),
-                          Vertex(Vec3(0, apex, 0), normalized(n0 + n1)));
+        const Vertex side0(Vec3(radius * c1, bottom, radius * s1), n1);
+        const Vertex side1(Vec3(radius * c0, bottom, radius * s0), n0);
+        const Vertex tip(Vec3(0, apex, 0), normalized(n0 + n1));
+        gCone.addTriangle(side0, side1, tip);
+        gCone.addWireEdge(side0.position, side1.position);
+        gCone.addWireEdge(side1.position, tip.position);
+        gCone.addWireEdge(tip.position, side0.position);
         gCone.addTriangle(makeVertex(0, bottom, 0, 0, -1, 0),
                           makeVertex(radius * c0, bottom, radius * s0, 0, -1, 0),
                           makeVertex(radius * c1, bottom, radius * s1, 0, -1, 0));
@@ -340,13 +392,11 @@ void drawMeshWireframe(const TriangleMesh& mesh) {
     glLineWidth(0.7f);
     glColor4f(0.72f, 0.84f, 0.92f, 0.30f);
     glBegin(GL_LINES);
-    for (std::size_t i = 0; i + 2 < mesh.triangles.size(); i += 3) {
-        const Vec3& a = mesh.triangles[i].position;
-        const Vec3& b = mesh.triangles[i + 1].position;
-        const Vec3& c = mesh.triangles[i + 2].position;
-        glVertex3f(a.x, a.y, a.z); glVertex3f(b.x, b.y, b.z);
-        glVertex3f(b.x, b.y, b.z); glVertex3f(c.x, c.y, c.z);
-        glVertex3f(c.x, c.y, c.z); glVertex3f(a.x, a.y, a.z);
+    for (std::size_t i = 0; i + 1 < mesh.wireEdges.size(); i += 2) {
+        const Vec3& a = mesh.wireEdges[i];
+        const Vec3& b = mesh.wireEdges[i + 1];
+        glVertex3f(a.x, a.y, a.z);
+        glVertex3f(b.x, b.y, b.z);
     }
     glEnd();
     glPopAttrib();

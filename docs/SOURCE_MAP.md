@@ -20,13 +20,13 @@ dùng bảng này và chuỗi Ctrl+F tương ứng để mở đúng hàm. Bản
 | Chủ đề | Dòng | Ctrl+F |
 |---|---:|---|
 | Pixel / Bresenham | 78, 83 | `static void linePoints` |
-| Region code / Cohen-Sutherland | 106, 116 | `static bool cohenSutherland` |
-| Binary subdivision | 153, 158 | `static bool binaryClip` |
-| Boundary grid / stack fill | 218, 234, 306 | `static void iterativeBoundaryFill` |
-| Recursive span fill | 271 | `static void recursiveSpanFill` |
-| Scanline / điều phối | 325, 355 | `static void scanlineFill` |
-| Đọc polygon | 404 | `static bool loadPolygon` |
-| Display / bàn phím / chuột / main | 472, 640, 674, 696, 705 | `static void display` |
+| Region code / Cohen-Sutherland | 108, 118 | `static bool cohenSutherland` |
+| Binary subdivision | 155, 160 | `static bool binaryClip` |
+| Boundary grid / stack fill | 220, 236, 308 | `static void iterativeBoundaryFill` |
+| Recursive span fill | 273 | `static void recursiveSpanFill` |
+| Scanline helper / dispatch | 327, 361, 365 | `static void appendScanlinePolygon` |
+| Đọc polygon / showcase art | 414, 585 | `static bool loadPolygon` |
+| Display / bàn phím / chuột / main | 640, 814, 858, 889 | `static void display` |
 
 ## Lab 3 — Biến đổi 2D
 
@@ -53,11 +53,11 @@ dùng bảng này và chuỗi Ctrl+F tương ứng để mở đúng hàm. Bản
 
 | Chủ đề | Dòng | Ctrl+F |
 |---|---:|---|
-| Tạo quad / cylinder / cone | 115, 122, 147 | `void buildCylinder` |
-| Sphere / ellipsoid / hyperboloid / toroid | 169, 202, 239 | `void buildHyperboloid` |
-| De Casteljau / Bezier patch | 270, 300, 309 | `Vec3 deCasteljau` |
-| Vẽ mesh / curve / patch | 322, 364, 432 | `void drawBezierPatch` |
-| Overlay / callback / main | 463, 515, 550, 640 | `void drawOverlay` |
+| Quad edges / cylinder / cone | 146, 157, 195 | `void addQuad` |
+| Sphere / ellipsoid / hyperboloid / toroid | 221, 254, 291 | `void buildHyperboloid` |
+| De Casteljau / patch evaluation | 322, 352, 361 | `Vec3 deCasteljau` |
+| Mesh / wireframe / curve / patch | 374, 384, 414, 482 | `void drawMeshWireframe` |
+| Overlay / callback / main | 513, 565, 611, 690 | `void drawOverlay` |
 
 ## Lab 6 — Khử mặt khuất
 

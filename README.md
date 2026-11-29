@@ -29,9 +29,11 @@ Tài liệu vấn đáp gộp: [docs/VAN_DAP_8_LABS.pdf](./docs/VAN_DAP_8_LABS.p
 - Lab 5 tự sinh lưới tam giác cho các vật thể và mặt Bezier.
 - Lab 6–8 quản lý depth/shading trong các bộ đệm CPU; không bật OpenGL depth test hay culling
   để giả lập các thuật toán này.
-- Lab2 mở sẵn mẫu polygon được tô scanline trên canvas sáng, với đường biên đậm; Lab3 dùng
-  sidebar tối cùng mặt phẳng Descartes có nhãn; Lab5 ưu tiên viewport 3D tối với tiêu đề/
-  chú thích gọn, có thể nhấn H để mở bảng điều khiển. Các lưới/trục màu chỉ là lớp tham chiếu.
+- Lab2 mở đầu bằng hai hình nghiên cứu hình học trên canvas sáng; nhấn `1`/`2` để vào clipping,
+  `3`–`5` để chọn thuật toán tô và `0` để trở lại tranh mẫu. Lab3 dùng sidebar tối cùng mặt
+  phẳng Descartes có nhãn; Lab5 dùng viewport 3D gọn, lưới mesh không vẽ đường chéo tam giác,
+  có thể nhấn `H` để mở bảng điều khiển. Lưới/trục tham chiếu dùng chung có mũi tên và nhãn
+  XYZ, không thay thế thuật toán của từng lab.
 - Giao diện và lưới tham chiếu dùng chung nằm trong [common/lab_ui.h](./common/lab_ui.h);
   chúng không thay thế thuật toán hình học, raster, khử khuất hay tô bóng.
 

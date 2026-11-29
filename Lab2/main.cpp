@@ -16,6 +16,7 @@
  *   3 - Recursive boundary fill (left mouse: seed point)
  *   4 - Iterative stack boundary fill (left mouse: seed point)
  *   5 - Scanline fill (left mouse: seed is unnecessary)
+ *   0 - Return to the geometric submission artwork
  *   L - Reload input.txt
  *   R - Reset segment, seed, and fill
  *   C - Clear fill pixels
@@ -61,6 +62,7 @@ enum FillMethod { FILL_RECURSIVE = 0, FILL_ITERATIVE = 1, FILL_SCANLINE = 2 };
 static WorkMode gMode = MODE_FILL;
 static ClipMethod gClipMethod = CLIP_COHEN;
 static FillMethod gFillMethod = FILL_SCANLINE;
+static bool gShowcase = true;
 
 static Pixel gA = {-1, -1};
 static Pixel gB = {-1, -1};
@@ -321,20 +323,23 @@ static void iterativeBoundaryFill(int sx, int sy) {
     }
 }
 
-// Intersect each horizontal scanline with polygon edges and fill sorted x-pairs.
-static void scanlineFill() {
-    if (gPolygon.size() < 3) return;
-    int ymin = gPolygon[0].y, ymax = gPolygon[0].y;
-    for (std::size_t i = 1; i < gPolygon.size(); ++i) {
-        ymin = std::min(ymin, gPolygon[i].y);
-        ymax = std::max(ymax, gPolygon[i].y);
+// Intersect scanlines with polygon edges and append the sorted interior spans.
+static void appendScanlinePolygon(const std::vector<Pixel>& polygon,
+                                  std::vector<Pixel>& pixels,
+                                  int minX, int maxX, int minY, int maxY) {
+    if (polygon.size() < 3) return;
+    int ymin = polygon[0].y, ymax = polygon[0].y;
+    for (std::size_t i = 1; i < polygon.size(); ++i) {
+        ymin = std::min(ymin, polygon[i].y);
+        ymax = std::max(ymax, polygon[i].y);
     }
-    ymin = std::max(0, ymin);
-    ymax = std::min(H - 1, ymax);
+    ymin = std::max(minY, ymin);
+    ymax = std::min(maxY, ymax);
     for (int y = ymin; y <= ymax; ++y) {
         std::vector<int> xs;
-        for (std::size_t i = 0, j = gPolygon.size() - 1; i < gPolygon.size(); j = i++) {
-            Pixel a = gPolygon[j], b = gPolygon[i];
+        for (std::size_t i = 0, j = polygon.size() - 1;
+             i < polygon.size(); j = i++) {
+            Pixel a = polygon[j], b = polygon[i];
             if ((a.y <= y && b.y > y) || (b.y <= y && a.y > y)) {
                 double x = (double)a.x +
                            (double)(y - a.y) * (double)(b.x - a.x) /
@@ -344,12 +349,17 @@ static void scanlineFill() {
         }
         std::sort(xs.begin(), xs.end());
         for (std::size_t i = 0; i + 1 < xs.size(); i += 2) {
-            int x0 = std::max(PANEL_W, xs[i]);
-            int x1 = std::min(W - 1, xs[i + 1]);
+            int x0 = std::max(minX, xs[i]);
+            int x1 = std::min(maxX, xs[i + 1]);
             for (int x = x0; x <= x1; ++x)
-                gFillPixels.push_back(Pixel{x, y});
+                pixels.push_back(Pixel{x, y});
         }
     }
+}
+
+// Fill each submitted polygon via the same CPU scanline rasterizer.
+static void scanlineFill() {
+    appendScanlinePolygon(gPolygon, gFillPixels, PANEL_W, W - 1, 0, H - 1);
 }
 
 static void runFill() {
@@ -469,8 +479,171 @@ static bool loadPolygon(const char* path) {
     return false;
 }
 
+static void drawShowcasePolygon(const std::vector<Pixel>& polygon,
+                                const labui::Color& fill,
+                                float outlineSize = 3.0f) {
+    if (polygon.size() < 2)
+        return;
+    std::vector<Pixel> pixels;
+    appendScanlinePolygon(polygon, pixels, 0, W - 1, 0, H - 1);
+    glPointSize(1.0f);
+    glColor3f(fill.r, fill.g, fill.b);
+    glBegin(GL_POINTS);
+    for (std::size_t i = 0; i < pixels.size(); ++i)
+        glVertex2i(pixels[i].x, pixels[i].y);
+    glEnd();
+
+    gBatch.clear();
+    for (std::size_t i = 0; i < polygon.size(); ++i)
+        linePoints(polygon[i].x, polygon[i].y,
+                   polygon[(i + 1) % polygon.size()].x,
+                   polygon[(i + 1) % polygon.size()].y);
+    glColor3f(0.055f, 0.075f, 0.12f);
+    glPointSize(outlineSize);
+    glBegin(GL_POINTS);
+    for (std::size_t i = 0; i < gBatch.size(); ++i)
+        glVertex2i(gBatch[i].x, gBatch[i].y);
+    glEnd();
+    glPointSize(1.0f);
+}
+
+static void drawShowcasePolygonOutline(const std::vector<Pixel>& polygon,
+                                       float outlineSize) {
+    if (polygon.size() < 2)
+        return;
+    gBatch.clear();
+    for (std::size_t i = 0; i < polygon.size(); ++i)
+        linePoints(polygon[i].x, polygon[i].y,
+                   polygon[(i + 1) % polygon.size()].x,
+                   polygon[(i + 1) % polygon.size()].y);
+    glColor3f(0.055f, 0.075f, 0.12f);
+    glPointSize(outlineSize);
+    glBegin(GL_POINTS);
+    for (std::size_t i = 0; i < gBatch.size(); ++i)
+        glVertex2i(gBatch[i].x, gBatch[i].y);
+    glEnd();
+    glPointSize(1.0f);
+}
+
+static void drawShowcaseCircle(int cx, int cy, int radius,
+                               const labui::Color& fill) {
+    glPointSize(1.0f);
+    glColor3f(fill.r, fill.g, fill.b);
+    glBegin(GL_POINTS);
+    for (int dy = -radius; dy <= radius; ++dy) {
+        const int halfWidth = static_cast<int>(std::floor(std::sqrt(
+            static_cast<double>(radius * radius - dy * dy))));
+        for (int dx = -halfWidth; dx <= halfWidth; ++dx)
+            glVertex2i(cx + dx, cy + dy);
+    }
+    glEnd();
+
+    gBatch.clear();
+    int x = radius;
+    int y = 0;
+    int decision = 1 - radius;
+    while (x >= y) {
+        gBatch.push_back(Pixel{cx + x, cy + y});
+        gBatch.push_back(Pixel{cx + y, cy + x});
+        gBatch.push_back(Pixel{cx - y, cy + x});
+        gBatch.push_back(Pixel{cx - x, cy + y});
+        gBatch.push_back(Pixel{cx - x, cy - y});
+        gBatch.push_back(Pixel{cx - y, cy - x});
+        gBatch.push_back(Pixel{cx + y, cy - x});
+        gBatch.push_back(Pixel{cx + x, cy - y});
+        ++y;
+        if (decision <= 0) {
+            decision += 2 * y + 1;
+        } else {
+            --x;
+            decision += 2 * (y - x) + 1;
+        }
+    }
+    glColor3f(0.055f, 0.075f, 0.12f);
+    glPointSize(3.0f);
+    glBegin(GL_POINTS);
+    for (std::size_t i = 0; i < gBatch.size(); ++i)
+        glVertex2i(gBatch[i].x, gBatch[i].y);
+    glEnd();
+    glPointSize(1.0f);
+}
+
+static std::vector<Pixel> regularPolygon(int cx, int cy, int radius,
+                                         int sides, double startAngle) {
+    std::vector<Pixel> polygon;
+    for (int i = 0; i < sides; ++i) {
+        const double angle = startAngle +
+            2.0 * 3.14159265358979323846 * i / sides;
+        polygon.push_back(Pixel{
+            static_cast<int>(std::lround(cx + radius * std::cos(angle))),
+            static_cast<int>(std::lround(cy + radius * std::sin(angle)))
+        });
+    }
+    return polygon;
+}
+
+static void drawSubmissionArtwork() {
+    const labui::Color ink = {0.055f, 0.075f, 0.12f, 1.0f};
+    const std::vector<Pixel> square = {
+        Pixel{48, 145}, Pixel{382, 145}, Pixel{382, 479}, Pixel{48, 479}
+    };
+    const std::vector<Pixel> triangle = {
+        Pixel{215, 445}, Pixel{100, 242}, Pixel{330, 242}
+    };
+    const std::vector<Pixel> hexagon =
+        regularPolygon(675, 312, 178, 6, 1.5707963267948966);
+    const labui::Color rimColors[6] = {
+        {0.96f, 0.22f, 0.36f, 1.0f}, {1.0f, 0.60f, 0.12f, 1.0f},
+        {0.13f, 0.76f, 0.49f, 1.0f}, {0.25f, 0.62f, 0.95f, 1.0f},
+        {0.92f, 0.37f, 0.73f, 1.0f}, {0.99f, 0.81f, 0.16f, 1.0f}
+    };
+    const labui::Color white = {1.0f, 1.0f, 1.0f, 1.0f};
+
+    drawShowcasePolygon(square, labui::Color{0.98f, 0.39f, 0.43f, 1.0f}, 4.0f);
+    drawShowcaseCircle(215, 312, 133, white);
+    drawShowcasePolygon(triangle, labui::Color{1.0f, 0.61f, 0.17f, 1.0f}, 4.0f);
+
+    for (std::size_t i = 0; i < hexagon.size(); ++i) {
+        const std::vector<Pixel> wedge = {
+            Pixel{675, 312}, hexagon[i],
+            hexagon[(i + 1) % hexagon.size()]
+        };
+        drawShowcasePolygon(wedge, rimColors[i], 1.0f);
+    }
+    drawShowcaseCircle(675, 312, 139, white);
+
+    const std::vector<Pixel> upTriangle = {
+        Pixel{675, 455}, Pixel{548, 236}, Pixel{802, 236}
+    };
+    const std::vector<Pixel> downTriangle = {
+        Pixel{548, 388}, Pixel{802, 388}, Pixel{675, 169}
+    };
+    drawShowcasePolygon(upTriangle, labui::Color{0.20f, 0.78f, 0.47f, 1.0f}, 5.0f);
+    drawShowcasePolygon(downTriangle, labui::Color{0.22f, 0.71f, 0.94f, 1.0f}, 5.0f);
+    const std::vector<Pixel> centerHexagon =
+        regularPolygon(675, 312, 78, 6, 1.5707963267948966);
+    drawShowcasePolygon(centerHexagon, labui::Color{1.0f, 0.69f, 0.34f, 1.0f}, 5.0f);
+    drawShowcasePolygonOutline(upTriangle, 5.0f);
+    drawShowcasePolygonOutline(downTriangle, 5.0f);
+    drawShowcasePolygonOutline(centerHexagon, 5.0f);
+    drawShowcasePolygonOutline(hexagon, 4.0f);
+
+    labui::beginOverlay(W, H);
+    labui::text(24.0f, H - 30.0f, "LAB 02  /  POLYGON COLOR STUDIES",
+                ink, true);
+    labui::text(24.0f, 20.0f,
+                "0  ARTWORK     1-2  CLIPPING     3-5  FILL input.txt",
+                labui::Color{0.24f, 0.29f, 0.36f, 1.0f});
+    labui::endOverlay();
+}
+
 static void display() {
     glClear(GL_COLOR_BUFFER_BIT);
+    if (gShowcase) {
+        drawSubmissionArtwork();
+        glutSwapBuffers();
+        return;
+    }
 
     // A light plotting grid recalls the submitted clipping/fill exercises.
     glPointSize(1.0f);
@@ -551,18 +724,19 @@ static void display() {
                 "FLOWER SAMPLE  /  input.txt",
                 labui::Color{0.94f, 0.72f, 0.86f, 1.0f});
 
-    gBatch.clear();
-
-    // Clipping window, drawn by CPU Bresenham-style points.
-    linePoints(CLIP_X0, CLIP_Y0, CLIP_X1, CLIP_Y0);
-    linePoints(CLIP_X1, CLIP_Y0, CLIP_X1, CLIP_Y1);
-    linePoints(CLIP_X1, CLIP_Y1, CLIP_X0, CLIP_Y1);
-    linePoints(CLIP_X0, CLIP_Y1, CLIP_X0, CLIP_Y0);
-    glColor3f(1.0f, 0.55f, 0.0f);
-    glBegin(GL_POINTS);
-    for (std::size_t i = 0; i < gBatch.size(); ++i)
-        glVertex2i(gBatch[i].x, gBatch[i].y);
-    glEnd();
+    if (gMode == MODE_CLIP) {
+        gBatch.clear();
+        // Clipping window, drawn by CPU Bresenham-style points.
+        linePoints(CLIP_X0, CLIP_Y0, CLIP_X1, CLIP_Y0);
+        linePoints(CLIP_X1, CLIP_Y0, CLIP_X1, CLIP_Y1);
+        linePoints(CLIP_X1, CLIP_Y1, CLIP_X0, CLIP_Y1);
+        linePoints(CLIP_X0, CLIP_Y1, CLIP_X0, CLIP_Y0);
+        glColor3f(1.0f, 0.55f, 0.0f);
+        glBegin(GL_POINTS);
+        for (std::size_t i = 0; i < gBatch.size(); ++i)
+            glVertex2i(gBatch[i].x, gBatch[i].y);
+        glEnd();
+    }
 
     // Polygon boundary.
     gBatch.clear();
@@ -641,24 +815,34 @@ static void keyboard(unsigned char key, int, int) {
     if (key == 27) {
         std::exit(0);
     } else if (key == '1') {
+        gShowcase = false;
         gMode = MODE_CLIP;
         gClipMethod = CLIP_COHEN;
+        clearFill();
     } else if (key == '2') {
+        gShowcase = false;
         gMode = MODE_CLIP;
         gClipMethod = CLIP_BINARY;
+        clearFill();
     } else if (key == '3') {
+        gShowcase = false;
         gMode = MODE_FILL;
         gFillMethod = FILL_RECURSIVE;
         runFill();
     } else if (key == '4') {
+        gShowcase = false;
         gMode = MODE_FILL;
         gFillMethod = FILL_ITERATIVE;
         runFill();
     } else if (key == '5') {
+        gShowcase = false;
         gMode = MODE_FILL;
         gFillMethod = FILL_SCANLINE;
         runFill();
+    } else if (key == '0') {
+        gShowcase = true;
     } else if (key == 'l' || key == 'L') {
+        gShowcase = false;
         loadPolygon("input.txt");
     } else if (key == 'c' || key == 'C') {
         clearFill();
@@ -672,7 +856,7 @@ static void keyboard(unsigned char key, int, int) {
 }
 
 static void mouse(int button, int state, int x, int y) {
-    if (button != GLUT_LEFT_BUTTON || state != GLUT_DOWN)
+    if (gShowcase || button != GLUT_LEFT_BUTTON || state != GLUT_DOWN)
         return;
     int px = x;
     int py = H - y;

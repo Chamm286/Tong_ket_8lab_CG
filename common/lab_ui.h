@@ -125,6 +125,8 @@ inline void referenceGrid(float extent = 6.0f, float planeY = -1.15f,
     glLineWidth(1.0f);
 
     const int steps = static_cast<int>(std::floor(extent / spacing));
+    const float axisExtent = std::min(extent * 0.72f, 1.45f);
+    const float axisTop = std::min(extent * 0.72f, 1.2f);
     glBegin(GL_LINES);
     for (int i = -steps; i <= steps; ++i) {
         if (i == 0) {
@@ -142,15 +144,46 @@ inline void referenceGrid(float extent = 6.0f, float planeY = -1.15f,
     }
 
     glColor3f(0.90f, 0.25f, 0.30f);
-    glVertex3f(-extent, planeY + 0.002f, 0.0f);
-    glVertex3f(extent, planeY + 0.002f, 0.0f);
+    glVertex3f(-axisExtent, planeY + 0.002f, 0.0f);
+    glVertex3f(axisExtent, planeY + 0.002f, 0.0f);
     glColor3f(0.25f, 0.84f, 0.40f);
     glVertex3f(0.0f, planeY, 0.0f);
-    glVertex3f(0.0f, planeY + 2.0f, 0.0f);
+    glVertex3f(0.0f, axisTop, 0.0f);
     glColor3f(0.25f, 0.48f, 0.96f);
-    glVertex3f(0.0f, planeY + 0.002f, -extent);
-    glVertex3f(0.0f, planeY + 0.002f, extent);
+    glVertex3f(0.0f, planeY + 0.002f, -axisExtent);
+    glVertex3f(0.0f, planeY + 0.002f, axisExtent);
     glEnd();
+
+    const float arrowLength = std::max(0.12f, spacing * 0.45f);
+    const float arrowWidth = arrowLength * 0.62f;
+    glDisable(GL_DEPTH_TEST);
+    glBegin(GL_LINES);
+    glColor3f(0.90f, 0.25f, 0.30f);
+    glVertex3f(axisExtent - arrowLength, planeY, arrowWidth);
+    glVertex3f(axisExtent, planeY, 0.0f);
+    glVertex3f(axisExtent - arrowLength, planeY, -arrowWidth);
+    glVertex3f(axisExtent, planeY, 0.0f);
+    glColor3f(0.25f, 0.84f, 0.40f);
+    glVertex3f(-arrowWidth, axisTop - arrowLength, 0.0f);
+    glVertex3f(0.0f, axisTop, 0.0f);
+    glVertex3f(arrowWidth, axisTop - arrowLength, 0.0f);
+    glVertex3f(0.0f, axisTop, 0.0f);
+    glColor3f(0.25f, 0.48f, 0.96f);
+    glVertex3f(arrowWidth, planeY, axisExtent - arrowLength);
+    glVertex3f(0.0f, planeY, axisExtent);
+    glVertex3f(-arrowWidth, planeY, axisExtent - arrowLength);
+    glVertex3f(0.0f, planeY, axisExtent);
+    glEnd();
+
+    glColor3f(0.90f, 0.25f, 0.30f);
+    glRasterPos3f(axisExtent + arrowLength * 0.35f, planeY, 0.0f);
+    glutBitmapCharacter(GLUT_BITMAP_HELVETICA_12, 'X');
+    glColor3f(0.25f, 0.84f, 0.40f);
+    glRasterPos3f(0.0f, axisTop + arrowLength * 0.25f, 0.0f);
+    glutBitmapCharacter(GLUT_BITMAP_HELVETICA_12, 'Y');
+    glColor3f(0.25f, 0.48f, 0.96f);
+    glRasterPos3f(0.0f, planeY, axisExtent + arrowLength * 0.35f);
+    glutBitmapCharacter(GLUT_BITMAP_HELVETICA_12, 'Z');
 
     glPopAttrib();
 }
