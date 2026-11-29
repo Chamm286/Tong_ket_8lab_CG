@@ -4,12 +4,12 @@
 > Bản đồ dòng khai báo hàm mới nhất: [docs/SOURCE_MAP.md](../docs/SOURCE_MAP.md).
 
 ## Luồng demo đề nghị
-1. Chạy chương trình, xác nhận 8 chế độ bằng số `1`–`8` và tiêu đề overlay.
+1. Chạy chương trình, xác nhận tiêu đề nhỏ của cảnh và 8 chế độ bằng số `1`–`8`.
 2. Mở lần lượt Cylinder, Cone, Sphere, Ellipsoid, Hyperboloid, Toroid.
 3. Với từng mặt, xoay chuột trái để quan sát thân, đáy/nắp và pháp tuyến; đổi C; R để reset.
 4. Sang Curve: nhấn `7`, mô tả 4 điểm điều khiển, mẫu 641 điểm và De Casteljau.
 5. Sang Patch `8`: mô tả lưới 4×4, đánh giá tensor-product và tam giác hóa 30×30.
-6. Nhấn `+/-` hoặc lăn chuột để zoom; nhấn `H` bật/tắt help, `Esc` thoát.
+6. Nhấn `+/-` hoặc lăn chuột để zoom; nhấn `H` mở/ẩn bảng điều khiển, `Esc` thoát.
 7. Bắt bẫy: nhấn mạnh “mesh được sinh trên CPU, không dùng GLU cylinder/sphere”; “curve/control net dùng GL_POINTS, không dùng GL_LINE”; “patch và mesh dùng GL_TRIANGLES”.
 
 ## 22 câu hỏi — trả lời ngắn, đủ công thức và điểm source
@@ -17,14 +17,14 @@
 ### Câu 1. Chương trình có những chế độ nào?
 **Trả lời:** Enum `SceneMode` có 8 mode: Cylinder, Cone, Sphere, Ellipsoid, Hyperboloid, Toroid, Bezier curve, Bezier surface patch. `kModeNames` dùng làm nhãn; `gMode` mặc định Cylinder. Phím `1`–`8`, Space vòng sang mode tiếp theo.
 
-**Mốc:** `main.cpp:60-68`, `main.cpp:457-474`, `main.cpp:496-523`.
+**Mốc:** `main.cpp:61-73`, `main.cpp:561-589`, `main.cpp:463-513`.
 
 **Ctrl+F:** `enum SceneMode`
 
 ### Câu 2. `TriangleMesh` lưu lưới thế nào?
-**Trả lời:** `triangles` là `vector<Vertex>` theo dạng đỉnh mở rộng tam giác. Mỗi lần `addTriangle(a,b,c)` push liên tiếp ba đỉnh; không lưu index. `drawMesh` gọi `glBegin(GL_TRIANGLES)` rồi duyệt toàn bộ vector. Cách này đơn giản nhưng lặp đỉnh; ưu điểm là mỗi đỉnh mang đúng vị trí và pháp tuyến.
+**Trả lời:** `triangles` là `vector<Vertex>` theo dạng đỉnh mở rộng tam giác. Mỗi lần `addTriangle(a,b,c)` push liên tiếp ba đỉnh; không lưu index. `drawMesh` gọi `glBegin(GL_TRIANGLES)` rồi duyệt toàn bộ vector. `drawMeshWireframe` duyệt lại từng bộ ba và phủ các cạnh bằng `GL_LINES`; `drawMeshWithWireframe` dùng polygon offset để giảm z-fighting giữa mặt tô và lưới. Đây là lớp thể hiện cạnh, còn lưới mặt vẫn được tự sinh trên CPU.
 
-**Mốc:** `main.cpp:50-57`, `main.cpp:310-317`.
+**Mốc:** `main.cpp:51-61`, `main.cpp:322-362`.
 
 **Ctrl+F:** `struct TriangleMesh`
 
@@ -129,7 +129,7 @@
 ### Câu 17. Curve được raster hóa như thế nào?
 **Trả lời:** Vòng `i=0..640`, t=i/640, gọi De Casteljau và gửi từng điểm bằng `GL_POINTS`, `glPointSize(3)`. Control polygon cũng được lấy mẫu 81 điểm trên mỗi đoạn (3×81) bằng linear interpolation và gửi `GL_POINTS`, rồi 4 control point lớn. Không sử dụng built-in GL line rasterizer.
 
-**Mốc:** `main.cpp:320-353`.
+**Mốc:** `main.cpp:364-398`.
 
 **Ctrl+F:** `void drawCurve`
 
@@ -143,28 +143,28 @@
 ### Câu 19. Normal patch được tính bằng phương pháp nào?
 **Trả lời:** Với epsilon `.001`, code lấy điểm tại `u±epsilon` (clamp 0/1) và `v±epsilon`, suy ra gần đúng `du=S(u1,v)-S(u0,v)`, `dv=S(u,v1)-S(u,v0)`. `dv×du` tạo vector pháp tuyến rồi `normalized()`. Cũng có thể ký hiệu `Su×Sv`; code đảo thứ tự cross theo `dv×du`, nên dễ bị đảo hướng nhưng không làm thay đổi tính vuông góc.
 
-**Mốc:** `main.cpp:297-307`.
+**Mốc:** `main.cpp:309-320`.
 
 **Ctrl+F:** `patchNormal`
 
 ### Câu 20. Patch được chia tam giác như thế nào?
 **Trả lời:** `divisions=30`, u,v chia đều; mỗi ô có p00,p10,p11,p01. Code vẽ hai tam giác `(p00,p01,p11)` và `(p00,p11,p10)`, tổng 30×30×2=1800 tam giác. Mỗi đỉnh lấy một normal finite-difference riêng; tần số 30 là độ mịn sampling, không gọi tessellation GPU.
 
-**Mốc:** `main.cpp:387-418`.
+**Mốc:** `main.cpp:432-460`.
 
 **Ctrl+F:** `void drawBezierPatch`
 
 ### Câu 21. Fixed-pipeline/lighting trong Lab 5 cấu hình ra sao?
 **Trả lời:** OpenGL bật DEPTH_TEST, NORMALIZE, LIGHTING, LIGHT0, COLOR_MATERIAL. Ánh sáng ambient/diffuse/specular được đặt, shininess 28. `glShadeModel(GL_SMOOTH)`, normal `glNormal3f` gửi cùng đỉnh. `glColorMaterial(FRONT_AND_BACK,AMBIENT_AND_DIFFUSE)` đồng bộ diffuse với `glColor3f`.
 
-**Mốc:** `main.cpp:548-572`.
+**Mốc:** `main.cpp:613-638`.
 
 **Ctrl+F:** `void initialize`
 
 ### Câu 22. Điều khiển camera, màu, chuột và reset hoạt động thế nào?
 **Trả lời:** `display` trước áp `glTranslate(0,0,-gZoom)`, rồi X/Y rotation. `reshape` đặt perspective 45°, near .1, far 100. Zoom gZoom clamp 2–12. `+/-`, wheel đổi zoom; drag trái cộng yaw X/Y; C đổi 5 màu; R reset góc `(22,-30)` và zoom `4.5`; 1–8 chọn mode.
 
-**Mốc:** `main.cpp:457-491`, `main.cpp:496-545`.
+**Mốc:** `main.cpp:515-548`, `main.cpp:550-611`.
 
 **Ctrl+F:** `glTranslatef`
 
@@ -182,12 +182,12 @@
 
 ## Tra cứu hàm nhanh
 - `normalized`: dòng 32
-- `TriangleMesh/addQuad/makeVertex`: dòng 50,108,113
-- `buildCylinder/buildCone/buildSpheroid`: dòng 119,143,164
-- `buildHyperboloid/buildToroid`: dòng 196,228
-- `deCasteljau/kCurveControl`: dòng 259,269
-- `evaluatePatch/kPatchControl/patchNormal`: dòng 276,289,297
-- `drawMesh/drawCurve`: dòng 310,320
-- `drawPatchControlNet/drawBezierPatch`: dòng 356,387
-- `display/reshape/keyboard`: dòng 457,485,496
-- `mouse/motion/initialize/main`: dòng 525,538,548,575
+- `TriangleMesh/addQuad/makeVertex`: dòng 51,109,115
+- `buildCylinder/buildCone/buildSpheroid`: dòng 122,147,169
+- `buildHyperboloid/buildToroid`: dòng 202,239
+- `deCasteljau/kCurveControl`: dòng 270,280
+- `evaluatePatch/kPatchControl/patchNormal`: dòng 300,287,309
+- `drawMesh/drawMeshWireframe/drawCurve`: dòng 322,332,364
+- `drawPatchControlNet/drawBezierPatch`: dòng 400,432
+- `display/reshape/keyboard`: dòng 515,550,561
+- `mouse/motion/initialize/main`: dòng 590,603,613,640

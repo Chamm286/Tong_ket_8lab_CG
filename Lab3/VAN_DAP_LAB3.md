@@ -7,13 +7,13 @@
 
 ## Câu mở đầu 60 giây
 
-“Lab 3 của em mô phỏng ba phép biến đổi trong mặt phẳng: tịnh tiến, tỉ lệ và quay quanh tâm được chọn bằng chuột, cùng phép đối xứng qua đường thẳng. Em dùng tọa độ thuần nhất 3×3 để gom phép dời gốc, phép cơ bản và phép dời về thành một ma trận. Ba đỉnh ban đầu màu xanh; tam giác sau biến đổi màu đỏ. Chương trình không vẽ bằng `GL_LINES`/`GL_POLYGON`: các cạnh được rasterize phần mềm bằng thuật toán Bresenham và phát `GL_POINTS`. Mỗi click chuột được đổi từ hệ tọa độ y hướng xuống của GLUT sang y hướng lên của hệ tọa độ hiển thị.”
+“Lab 3 của em mô phỏng tịnh tiến, tỉ lệ, quay và đối xứng bằng ma trận thuần nhất 3×3. Giao diện có sidebar điều khiển và mặt phẳng Descartes tối; ban đầu chọn sẵn phép phản xạ qua y=x+1 để so sánh hai tam giác. Tam giác gốc màu sáng, tam giác biến đổi màu san hô. Các cạnh được rasterize phần mềm bằng Bresenham rồi phát `GL_POINTS`, không dùng `GL_LINES`/`GL_POLYGON`. Click trên canvas được đổi từ hệ tọa độ y hướng xuống của GLUT sang y hướng lên.”
 
 ## 25 câu hỏi — 25 trả lời
 
 ### Q1. Chương trình có những chế độ nào?
 
-**Trả lời:** Enum `Mode` có `TRANSLATE=1`, `SCALE=2`, `ROTATE=3`, `REFLECT=4`; biến `mode` mặc định là `TRANSLATE`. Mở `main.cpp` dòng 21–28. Phím `1`–`4` đổi chế độ trong `keyboard()` (dòng 363).
+**Trả lời:** Enum `Mode` có `TRANSLATE=1`, `SCALE=2`, `ROTATE=3`, `REFLECT=4`. Chế độ khởi đầu là `REFLECT`, với đường phản xạ được đặt sẵn là y=x+1 theo đơn vị trên lưới. Có thể chọn chế độ bằng các phím `1`–`4` hoặc bấm các mục trong sidebar. Mở khai báo `enum Mode` và `mode`.
 
 **Ctrl+F:** `enum Mode`, `keyboard`
 
@@ -21,7 +21,7 @@
 
 **Trả lời:** Trong tọa độ thuần nhất, điểm `(x,y)` được biểu diễn như cột `(x,y,1)`. Ma trận 3×3 vừa biểu diễn biến đổi tuyến tính ở hai hàng đầu, vừa biểu diễn phép tịnh tiến ở cột thứ ba. Vì vậy tịnh tiến có thể tích hợp vào cùng dạng ma trận với scale, quay và đối xứng.
 
-**Hàm/dòng:** `Matrix3`, `Point`, `transformPoint` (dòng 10–78).
+**Hàm/dòng:** `Matrix3`, `Point`, `transformPoint` (dòng 10–91).
 
 ### Q3. `identity()` làm gì?
 
@@ -33,7 +33,7 @@
 
 **Trả lời:** `r[i][j] = Σ(k=0..2) a[i][k] * b[k][j]`. Hàm `multiply()` ba vòng lặp đúng định nghĩa nhân ma trận. Thứ tự nhân phải giữ nguyên vì nhân ma trận nói chung không giao hoán.
 
-**Hàm/dòng:** `multiply` (dòng 37–45).
+**Hàm/dòng:** `multiply` (dòng 44–52).
 
 ### Q5. Viết ma trận tịnh tiến.
 
@@ -49,7 +49,7 @@ T(tx,ty)=\begin{bmatrix}1&0&tx\\0&1&ty\\0&0&1\end{bmatrix}.
 
 **Trả lời:** Click thứ nhất lưu điểm đầu, click thứ hai lưu điểm cuối. Vector là `(click2.x-click1.x, click2.y-click1.y)`. Từ vector đó `currentTransform()` gọi `translation()`. Khi đã có hai điểm mà click lần ba, code bắt đầu một bộ hai điểm mới.
 
-**Hàm/dòng:** `mouse` (296–326), `currentTransform` (170–177).
+**Hàm/dòng:** `mouse` (444–514), `currentTransform` (176–203).
 
 ### Q7. Công thức scale với scale đồng nhất?
 
@@ -69,7 +69,7 @@ R(\theta)=\begin{bmatrix}\cos\theta&-\sin\theta\\\sin\theta&\cos\theta\\0&0&1\en
 \]
 Code đổi độ sang radian bằng `angleDegrees * PI / 180.0` trước khi gọi `rotation()`. Quay dương là ngược chiều kim đồng hồ trong hệ tọa độ y hướng lên của bài.
 
-**Hàm/dòng:** `rotation` (63–73), `currentTransform` (188–195).
+**Hàm/dòng:** `rotation` (73–83), `currentTransform` (176–203).
 
 ### Q9. Scale quanh tâm được chọn bằng chuột tính thế nào?
 
@@ -95,7 +95,7 @@ Nó giữ tâm quay đứng yên. `multiply(translation(C), multiply(R, translat
 
 **Trả lời:** Ma trận bên phải được áp dụng trước, ma trận bên trái sau: `M(a,b)=a*b`. Trong `T(C)*S*T(-C)`, một điểm phải chạy `T(-C)` trước, rồi `S`, cuối cùng `T(C)`. Đây là trap dễ nhầm thứ tự.
 
-**Hàm/dòng:** `multiply` (37–45).
+**Hàm/dòng:** `multiply` (44–52).
 
 ### Q12. `transformPoint()` triển khai hàng nào của ma trận?
 
@@ -105,9 +105,9 @@ Nó giữ tâm quay đứng yên. `multiply(translation(C), multiply(R, translat
 
 ### Q13. Khi nào tam giác transformed được dựng lại?
 
-**Trả lời:** Mỗi lần `display()` gọi `currentTransform()`, sau đó lần lượt biến đổi `originalA`, `originalB`, `originalC`. Tam giác gốc vẫn giữ nguyên tọa độ gốc và màu xanh; tam giác biến đổi được vẽ đỏ.
+**Trả lời:** Mỗi lần `display()` gọi `currentTransform()`, sau đó lần lượt biến đổi `originalA`, `originalB`, `originalC`. Tam giác gốc giữ màu sáng; tam giác biến đổi vẽ màu san hô. Ở trạng thái mặc định, phép phản xạ qua y=x+1 làm hai đường bao tách nhau để dễ so sánh.
 
-**Ctrl+F:** `drawOutline`, `Blue ABC`
+**Ctrl+F:** `static void display`, `drawOutline`
 
 ### Q14. Bresenham trong code hoạt động thế nào?
 
@@ -119,7 +119,7 @@ Nó giữ tâm quay đứng yên. `multiply(translation(C), multiply(R, translat
 
 **Trả lời:** Yêu cầu/hướng dẫn source chỉ rasterize bằng phần mềm: comment đầu file ghi rõ không dùng `GL_LINE` hay `GL_POLYGON`. `drawOutline()` gom ba cạnh thành một `glBegin(GL_POINTS)`; `bresenham()` mới tạo từng pixel và ghi `glVertex2i` khi nằm trong biên.
 
-**Hàm/dòng:** comment dòng 4–6, `drawOutline` (107–120).
+**Hàm/dòng:** comment dòng 4–6, `drawOutline` (118–131).
 
 ### Q16. Làm sao điểm trục độ sau biến đổi được làm tròn?
 
@@ -137,7 +137,7 @@ Nó giữ tâm quay đứng yên. `multiply(translation(C), multiply(R, translat
 
 **Trả lời:** GLUT báo `y` tính từ mép trên xuống. Code tạo `Point(x, windowHeight-y)`, vì cửa sổ đã đặt hệ orthographic từ `y=0` ở dưới đến `windowHeight` ở trên. Nhờ vậy tọa độ chuột khớp với tọa độ vẽ.
 
-**Hàm/dòng:** `reshape` (284–293), `mouse` (296–300).
+**Hàm/dòng:** `reshape` (432–442), `mouse` (444–514).
 
 ### Q19. `reshape()` thiết lập camera 2D thế nào?
 
@@ -189,7 +189,7 @@ Hàm `verticalReflectionMatrix()` đặt `r.v[0][0]=-1` và `r.v[0][2]=2*x`; t�
 
 ### Q25. Phím và reset hoạt động ra sao?
 
-**Trả lời:** `1`→translate, `2`→scale, `3`→rotate, `4`→reflect. `+`/`=` tăng scale 0.10 hoặc góc 5°, `-`/`_` giảm tương ứng. `R/r` reset scale về `1.25` và góc về `45.0°`; ESC gọi `glutLeaveMainLoop()`. Các giá trị này không giới hạn trong keyboard().
+**Trả lời:** `1`→translate, `2`→scale, `3`→rotate, `4`→reflect; có thể bấm các mục tương ứng ở sidebar. `+`/`=` tăng scale 0.10 hoặc góc 5°, `-`/`_` giảm tương ứng. `R/r` reset scale về `1.25` và góc về `45.0°`; ESC gọi `glutLeaveMainLoop()`. Các giá trị này không giới hạn trong keyboard().
 
 **Ctrl+F:** `keyboard`, `Esc`
 
@@ -203,7 +203,7 @@ Hàm `verticalReflectionMatrix()` đặt `r.v[0][0]=-1` và `r.v[0][2]=2*x`; t�
 
 ## Trình tự demo đề xuất
 
-1. Chạy, chỉ ma trận/enum và tam giác gốc; giải thích màu xanh gốc, đỏ sau biến đổi.
+1. Chạy, giải thích sidebar/lưới, trạng thái phản xạ y=x+1 mặc định, hai màu và cách đổi chế độ.
 2. Nhấn `1`, click start/destination và đọc vector trên màn hình.
 3. Nhấn `2`, click tâm, nhấn `+` vài lần để thấy scale quanh tâm.
 4. Nhấn `3`, click tâm mới, nhấn `+` để quay quanh tâm; dùng `R` reset giá trị.
@@ -215,18 +215,19 @@ Hàm `verticalReflectionMatrix()` đặt `r.v[0][0]=-1` và `r.v[0][2]=2*x`; t�
 
 | Chủ đề | Ctrl+F | Dòng |
 |---|---|---|
-| Enum/chế độ, tam giác gốc | `enum Mode` | 21–28 |
-| Ma trận đơn vị/nhân | `identity`, `multiply` | 31–45 |
-| Tịnh tiến/scale/quay | `translation`, `scaling`, `rotation` | 47–73 |
-| Áp ma trận lên điểm | `transformPoint` | 75–79 |
-| Raster Bresenham | `void bresenham` | 82–105 |
-| Vẽ outline bằng điểm | `drawOutline` | 107–120 |
-| Reflection thường | `reflectionMatrixFromLine` | 141–164 |
-| Chọn ma trận hiện tại | `currentTransform` | 170–197 |
-| Vẽ gốc & transformed | `static void display` | 199–282 |
-| Resize/orthographic | `reshape` | 284–294 |
-| Workflow chuột/y conversion | `mouse` | 296–353 |
-| Reflection đứng | `verticalReflectionMatrix` | 355–361 |
-| Phím, reset, ESC | `keyboard` | 363–393 |
-| Chọn reflection cuối | `lineReflectionTransform` | 395–400 |
-| Callback đăng ký | `int main` | 402–419 |
+| Enum/chế độ, tam giác gốc | `enum Mode` | 29–34 |
+| Ma trận đơn vị/nhân | `identity`, `multiply` | 37–52 |
+| Ma trận đơn vị/nhân | `identity`, `multiply` | 37–52 |
+| Tịnh tiến/scale/quay | `translation`, `scaling`, `rotation` | 55–83 |
+| Áp ma trận lên điểm | `transformPoint` | 86–91 |
+| Raster Bresenham | `void bresenham` | 93–116 |
+| Vẽ outline bằng điểm | `drawOutline` | 118–131 |
+| Reflection thường | `reflectionMatrixFromLine` | 146–170 |
+| Chọn ma trận hiện tại | `currentTransform` | 176–203 |
+| Vẽ gốc, transformed và sidebar | `static void display` | 205–430 |
+| Resize/orthographic | `reshape` | 432–442 |
+| Workflow chuột/y conversion | `mouse` | 444–514 |
+| Reflection đứng | `verticalReflectionMatrix` | 516–522 |
+| Phím, reset, ESC | `keyboard` | 524–554 |
+| Chọn reflection cuối | `lineReflectionTransform` | 556–560 |
+| Callback đăng ký | `int main` | 563–580 |

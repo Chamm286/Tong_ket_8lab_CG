@@ -26,18 +26,18 @@ dùng bảng này và chuỗi Ctrl+F tương ứng để mở đúng hàm. Bản
 | Recursive span fill | 271 | `static void recursiveSpanFill` |
 | Scanline / điều phối | 325, 355 | `static void scanlineFill` |
 | Đọc polygon | 404 | `static bool loadPolygon` |
-| Display / bàn phím / chuột / main | 470, 636, 670, 692, 701 | `static void display` |
+| Display / bàn phím / chuột / main | 472, 640, 674, 696, 705 | `static void display` |
 
 ## Lab 3 — Biến đổi 2D
 
 | Chủ đề | Dòng | Ctrl+F |
 |---|---:|---|
-| Identity / phép nhân ma trận | 35, 42 | `static Matrix3 multiply` |
-| Tịnh tiến / tỉ lệ / quay | 53, 62, 71 | `static Matrix3 translation` |
-| Áp dụng ma trận / Bresenham | 84, 91 | `static Point transformPoint` |
-| Đối xứng qua đường thẳng | 144, 171 | `static Matrix3 reflectionMatrixFromLine` |
-| Ghép phép biến đổi / render | 173, 202 | `static Matrix3 currentTransform` |
-| Chuột / bàn phím / main | 353, 420, 459 | `static void mouse` |
+| Identity / phép nhân ma trận | 37, 44 | `static Matrix3 multiply` |
+| Tịnh tiến / tỉ lệ / quay | 55, 64, 73 | `static Matrix3 translation` |
+| Áp dụng ma trận / Bresenham | 86, 93 | `static Point transformPoint` |
+| Đối xứng qua đường thẳng | 146, 516, 556 | `static Matrix3 reflectionMatrixFromLine` |
+| Ghép phép biến đổi / render | 176, 205 | `static Matrix3 currentTransform` |
+| Chuột / bàn phím / main | 432, 444, 524, 563 | `static void mouse` |
 
 ## Lab 4 — Camera và viewing
 
@@ -56,8 +56,8 @@ dùng bảng này và chuỗi Ctrl+F tương ứng để mở đúng hàm. Bản
 | Tạo quad / cylinder / cone | 115, 122, 147 | `void buildCylinder` |
 | Sphere / ellipsoid / hyperboloid / toroid | 169, 202, 239 | `void buildHyperboloid` |
 | De Casteljau / Bezier patch | 270, 300, 309 | `Vec3 deCasteljau` |
-| Vẽ mesh / curve / patch | 322, 332, 400 | `void drawBezierPatch` |
-| Overlay / callback / main | 431, 475, 515, 594 | `void drawOverlay` |
+| Vẽ mesh / curve / patch | 322, 364, 432 | `void drawBezierPatch` |
+| Overlay / callback / main | 463, 515, 550, 640 | `void drawOverlay` |
 
 ## Lab 6 — Khử mặt khuất
 

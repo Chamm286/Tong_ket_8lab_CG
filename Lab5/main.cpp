@@ -98,7 +98,7 @@ float gZoom = 4.5f;
 int gLastMouseX = 0;
 int gLastMouseY = 0;
 bool gDragging = false;
-bool gShowHelp = true;
+bool gShowHelp = false;
 TriangleMesh gCylinder;
 TriangleMesh gCone;
 TriangleMesh gSphere;
@@ -329,6 +329,38 @@ void drawMesh(const TriangleMesh& mesh) {
     glEnd();
 }
 
+void drawMeshWireframe(const TriangleMesh& mesh) {
+    glPushAttrib(GL_ENABLE_BIT | GL_CURRENT_BIT | GL_LINE_BIT |
+                 GL_DEPTH_BUFFER_BIT | GL_COLOR_BUFFER_BIT);
+    glDisable(GL_LIGHTING);
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    glDepthFunc(GL_LEQUAL);
+    glDepthMask(GL_FALSE);
+    glLineWidth(0.7f);
+    glColor4f(0.72f, 0.84f, 0.92f, 0.30f);
+    glBegin(GL_LINES);
+    for (std::size_t i = 0; i + 2 < mesh.triangles.size(); i += 3) {
+        const Vec3& a = mesh.triangles[i].position;
+        const Vec3& b = mesh.triangles[i + 1].position;
+        const Vec3& c = mesh.triangles[i + 2].position;
+        glVertex3f(a.x, a.y, a.z); glVertex3f(b.x, b.y, b.z);
+        glVertex3f(b.x, b.y, b.z); glVertex3f(c.x, c.y, c.z);
+        glVertex3f(c.x, c.y, c.z); glVertex3f(a.x, a.y, a.z);
+    }
+    glEnd();
+    glPopAttrib();
+}
+
+void drawMeshWithWireframe(const TriangleMesh& mesh) {
+    glPushAttrib(GL_POLYGON_BIT);
+    glEnable(GL_POLYGON_OFFSET_FILL);
+    glPolygonOffset(1.0f, 1.0f);
+    drawMesh(mesh);
+    glPopAttrib();
+    drawMeshWireframe(mesh);
+}
+
 void drawCurve() {
     glDisable(GL_LIGHTING);
     glPointSize(3.0f);
@@ -434,40 +466,48 @@ void drawOverlay() {
         kColors[gColorIndex].b, 1.0f
     };
     labui::beginOverlay(gWindowWidth, gWindowHeight);
-    labui::panel(12.0f, gWindowHeight - 126.0f,
-                 gWindowWidth - 24.0f, 114.0f, accent);
-    labui::text(28.0f, gWindowHeight - 36.0f,
-                "LAB 05  /  CURVES + SURFACES",
-                labui::Color{0.95f, 0.97f, 1.0f, 1.0f}, true);
-    char status[128];
-    std::snprintf(status, sizeof(status), "ACTIVE: %s    MATERIAL: %d / %d",
-                  kModeNames[gMode], gColorIndex + 1, kColorCount);
-    labui::text(28.0f, gWindowHeight - 58.0f, status,
-                labui::Color{0.98f, 0.82f, 0.53f, 1.0f});
-    const float tabWidth = (gWindowWidth - 92.0f) / 4.0f;
-    for (int i = 0; i < MODE_COUNT; ++i) {
-        const int row = i / 4;
-        const int column = i % 4;
-        char label[32];
-        std::snprintf(label, sizeof(label), "%d  %s", i + 1,
-                      i == BEZIER_CURVE ? "BEZIER CURVE" :
-                      i == BEZIER_PATCH ? "BEZIER PATCH" : kModeNames[i]);
-        labui::pill(28.0f + column * (tabWidth + 8.0f),
-                    gWindowHeight - 88.0f - row * 28.0f,
-                    tabWidth, 22.0f, label, gMode == i, accent);
-    }
-
-    labui::panel(12.0f, 12.0f, gWindowWidth - 24.0f, 68.0f, accent);
-    labui::text(28.0f, 56.0f,
-                "Drag: orbit    Wheel / +/-: zoom    C: change color    Space: next object",
-                labui::Color{0.86f, 0.90f, 0.96f, 1.0f});
     if (gShowHelp) {
+        labui::panel(12.0f, gWindowHeight - 126.0f,
+                     gWindowWidth - 24.0f, 114.0f, accent);
+        labui::text(28.0f, gWindowHeight - 36.0f,
+                    "LAB 05  /  CURVES + SURFACES",
+                    labui::Color{0.95f, 0.97f, 1.0f, 1.0f}, true);
+        char status[128];
+        std::snprintf(status, sizeof(status), "ACTIVE: %s    MATERIAL: %d / %d",
+                      kModeNames[gMode], gColorIndex + 1, kColorCount);
+        labui::text(28.0f, gWindowHeight - 58.0f, status,
+                    labui::Color{0.98f, 0.82f, 0.53f, 1.0f});
+        const float tabWidth = (gWindowWidth - 92.0f) / 4.0f;
+        for (int i = 0; i < MODE_COUNT; ++i) {
+            const int row = i / 4;
+            const int column = i % 4;
+            char label[32];
+            std::snprintf(label, sizeof(label), "%d  %s", i + 1,
+                          i == BEZIER_CURVE ? "BEZIER CURVE" :
+                          i == BEZIER_PATCH ? "BEZIER PATCH" : kModeNames[i]);
+            labui::pill(28.0f + column * (tabWidth + 8.0f),
+                        gWindowHeight - 88.0f - row * 28.0f,
+                        tabWidth, 22.0f, label, gMode == i, accent);
+        }
+
+        labui::panel(12.0f, 12.0f, gWindowWidth - 24.0f, 68.0f, accent);
+        labui::text(28.0f, 56.0f,
+                    "Drag: orbit    Wheel / +/-: zoom    C: change color    Space: next object",
+                    labui::Color{0.86f, 0.90f, 0.96f, 1.0f});
         labui::text(28.0f, 34.0f,
-                    "1-8 select   H hide help   R reset view   Esc quit",
+                    "1-8 select   H hide controls   R reset view   Esc quit",
                     labui::Color{0.62f, 0.73f, 0.87f, 1.0f});
     } else {
-        labui::text(28.0f, 34.0f, "H: show controls",
-                    labui::Color{0.62f, 0.73f, 0.87f, 1.0f});
+        static const char* const titles[MODE_COUNT] = {
+            "1. CYLINDER", "2. CONE", "3. SPHERE", "4. ELLIPSOID",
+            "5. HYPERBOLOID", "6. TOROID",
+            "7. BEZIER CURVE", "8. BEZIER SURFACE"
+        };
+        labui::text(20.0f, gWindowHeight - 28.0f, titles[gMode],
+                    labui::Color{0.92f, 0.95f, 0.98f, 1.0f});
+        labui::text(20.0f, 18.0f,
+                    "Oxyz axes | Oxy grid | Drag: orbit | Wheel / +/-: zoom | H: controls",
+                    labui::Color{0.68f, 0.74f, 0.82f, 1.0f});
     }
     labui::endOverlay();
 }
@@ -487,12 +527,18 @@ void display() {
     glColor3f(color.r, color.g, color.b);
 
     switch (gMode) {
-        case CYLINDER: drawMesh(gCylinder); break;
-        case CONE: drawMesh(gCone); break;
-        case SPHERE: drawMesh(gSphere); break;
-        case ELLIPSOID: drawMesh(gEllipsoid); break;
-        case HYPERBOLOID: drawMesh(gHyperboloid); break;
-        case TOROID: drawMesh(gToroid); break;
+        case CYLINDER:
+            drawMeshWithWireframe(gCylinder); break;
+        case CONE:
+            drawMeshWithWireframe(gCone); break;
+        case SPHERE:
+            drawMeshWithWireframe(gSphere); break;
+        case ELLIPSOID:
+            drawMeshWithWireframe(gEllipsoid); break;
+        case HYPERBOLOID:
+            drawMeshWithWireframe(gHyperboloid); break;
+        case TOROID:
+            drawMeshWithWireframe(gToroid); break;
         case BEZIER_CURVE: drawCurve(); break;
         case BEZIER_PATCH: drawBezierPatch(); break;
         default: break;

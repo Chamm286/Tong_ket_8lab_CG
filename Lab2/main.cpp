@@ -58,9 +58,9 @@ enum ClipMethod { CLIP_COHEN = 0, CLIP_BINARY = 1 };
 enum WorkMode { MODE_CLIP = 0, MODE_FILL = 1 };
 enum FillMethod { FILL_RECURSIVE = 0, FILL_ITERATIVE = 1, FILL_SCANLINE = 2 };
 
-static WorkMode gMode = MODE_CLIP;
+static WorkMode gMode = MODE_FILL;
 static ClipMethod gClipMethod = CLIP_COHEN;
-static FillMethod gFillMethod = FILL_RECURSIVE;
+static FillMethod gFillMethod = FILL_SCANLINE;
 
 static Pixel gA = {-1, -1};
 static Pixel gB = {-1, -1};
@@ -450,6 +450,8 @@ static bool loadPolygon(const char* path) {
         clearFill();
         makeBoundaryGrid();
         gStatus = "Polygon loaded";
+        if (gMode == MODE_FILL)
+            runFill();
         std::cout << "Loaded polygon from " << candidates[candidateIndex] << std::endl;
         return true;
     }
@@ -532,8 +534,8 @@ static void display() {
     labui::text(20.0f, H - 380.0f, "COLOR KEY",
                 labui::Color{0.55f, 0.68f, 0.82f, 1.0f});
     labui::rectangle(20.0f, H - 400.0f, 9.0f, 9.0f,
-                     labui::Color{0.96f, 0.50f, 0.72f, 1.0f});
-    labui::text(38.0f, H - 400.0f, "Flower boundary",
+                     labui::Color{0.08f, 0.11f, 0.17f, 1.0f});
+    labui::text(38.0f, H - 400.0f, "Polygon outline",
                 labui::Color{0.86f, 0.90f, 0.96f, 1.0f});
     labui::rectangle(20.0f, H - 422.0f, 9.0f, 9.0f,
                      labui::Color{0.20f, 0.78f, 0.91f, 1.0f});
@@ -568,13 +570,15 @@ static void display() {
         linePoints(gPolygon[i].x, gPolygon[i].y,
                    gPolygon[(i + 1) % gPolygon.size()].x,
                    gPolygon[(i + 1) % gPolygon.size()].y);
-    glColor3f(0.78f, 0.16f, 0.40f);
+    glColor3f(0.08f, 0.11f, 0.17f);
+    glPointSize(3.0f);
     glBegin(GL_POINTS);
     for (std::size_t i = 0; i < gBatch.size(); ++i)
         glVertex2i(gBatch[i].x, gBatch[i].y);
     glEnd();
 
     // Fill result.
+    glPointSize(1.0f);
     glBegin(GL_POINTS);
     for (std::size_t i = 0; i < gFillPixels.size(); ++i) {
         const float t = std::max(0.0f, std::min(1.0f,

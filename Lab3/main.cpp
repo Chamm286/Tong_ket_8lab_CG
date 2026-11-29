@@ -21,15 +21,17 @@ struct Point {
 };
 
 static const double PI = 3.14159265358979323846;
-static const int WIDTH = 800;
-static const int HEIGHT = 600;
+static const int WIDTH = 1280;
+static const int HEIGHT = 720;
+static const int SIDEBAR_WIDTH = 220;
+static const double GRID_UNIT = 32.0;
 
 enum Mode { TRANSLATE = 1, SCALE = 2, ROTATE = 3, REFLECT = 4 };
 
-static Mode mode = TRANSLATE;
-static Point originalA(220.0, 180.0);
-static Point originalB(360.0, 180.0);
-static Point originalC(290.0, 330.0);
+static Mode mode = REFLECT;
+static Point originalA(630.0, 250.0);
+static Point originalB(870.0, 250.0);
+static Point originalC(750.0, 470.0);
 
 // Return the homogeneous identity matrix used as the base for every 2D transform.
 static Matrix3 identity()
@@ -134,7 +136,7 @@ static Point click2(0.0, 0.0);
 static bool haveClick1 = false;
 static bool haveClick2 = false;
 static bool haveCenter = false;
-static Point center(400.0, 300.0);
+static Point center(750.0, 360.0);
 static double scaleValue = 1.25;
 static double angleDegrees = 45.0;
 static int windowWidth = WIDTH;
@@ -161,8 +163,9 @@ static Matrix3 reflectionMatrixFromLine(double m, double b)
 }
 
 static double lineSlope = 1.0;
-static double lineIntercept = 0.0;
-static bool haveLine = false;
+static double lineIntercept = HEIGHT * 0.5 -
+    (SIDEBAR_WIDTH + (WIDTH - SIDEBAR_WIDTH) * 0.5) + GRID_UNIT;
+static bool haveLine = true;
 static bool verticalLine = false;
 static double verticalX = 0.0;
 
@@ -204,31 +207,48 @@ static void display()
     glClear(GL_COLOR_BUFFER_BIT);
 
     glPointSize(1.0f);
-    glColor3f(0.17f, 0.22f, 0.29f);
+    glColor3f(0.13f, 0.16f, 0.21f);
     glBegin(GL_POINTS);
-    for (int x = 12; x < windowWidth; x += 24)
-        for (int y = 12; y < windowHeight; y += 24)
+    for (int x = SIDEBAR_WIDTH + 8; x < windowWidth; x += 16)
+        for (int y = 8; y < windowHeight; y += 16)
             glVertex2i(x, y);
     glEnd();
 
-    glColor3f(0.30f, 0.35f, 0.42f);
+    const double axisX = SIDEBAR_WIDTH +
+        (windowWidth - SIDEBAR_WIDTH) * 0.5;
+    const double axisY = windowHeight * 0.5;
+    glColor3f(0.10f, 0.13f, 0.18f);
     glBegin(GL_POINTS);
-    for (int x = 0; x < windowWidth; x += 48)
+    for (int unit = 1; axisX + unit * GRID_UNIT < windowWidth; ++unit) {
+        const int x = static_cast<int>(axisX + unit * GRID_UNIT);
         for (int y = 0; y < windowHeight; ++y)
             glVertex2i(x, y);
-    for (int y = 0; y < windowHeight; y += 48)
-        for (int x = 0; x < windowWidth; ++x)
+    }
+    for (int unit = 1; axisX - unit * GRID_UNIT >= SIDEBAR_WIDTH; ++unit) {
+        const int x = static_cast<int>(axisX - unit * GRID_UNIT);
+        for (int y = 0; y < windowHeight; ++y)
             glVertex2i(x, y);
+    }
+    for (int unit = 1; axisY + unit * GRID_UNIT < windowHeight; ++unit) {
+        const int y = static_cast<int>(axisY + unit * GRID_UNIT);
+        for (int x = SIDEBAR_WIDTH; x < windowWidth; ++x)
+            glVertex2i(x, y);
+    }
+    for (int unit = 1; axisY - unit * GRID_UNIT >= 0; ++unit) {
+        const int y = static_cast<int>(axisY - unit * GRID_UNIT);
+        for (int x = SIDEBAR_WIDTH; x < windowWidth; ++x)
+            glVertex2i(x, y);
+    }
     glEnd();
-    glColor3f(0.55f, 0.61f, 0.69f);
+    glColor3f(0.30f, 0.40f, 0.49f);
     glBegin(GL_POINTS);
-    for (int x = 0; x < windowWidth; ++x)
-        glVertex2i(x, windowHeight / 2);
+    for (int x = SIDEBAR_WIDTH; x < windowWidth; ++x)
+        glVertex2i(x, static_cast<int>(axisY));
     for (int y = 0; y < windowHeight; ++y)
-        glVertex2i(windowWidth / 2, y);
+        glVertex2i(static_cast<int>(axisX), y);
     glEnd();
 
-    glColor3f(0.18f, 0.55f, 1.0f);
+    glColor3f(0.82f, 0.88f, 0.94f);
     glPointSize(2.0f);
     drawOutline(originalA, originalB, originalC);
 
@@ -236,7 +256,7 @@ static void display()
     Point aa = transformPoint(m, originalA);
     Point bb = transformPoint(m, originalB);
     Point cc = transformPoint(m, originalC);
-    glColor3f(1.0f, 0.25f, 0.35f);
+    glColor3f(1.0f, 0.36f, 0.39f);
     glPointSize(2.0f);
     drawOutline(aa, bb, cc);
 
@@ -269,70 +289,141 @@ static void display()
     if (mode == TRANSLATE) {
         if (haveClick1 && !haveClick2)
             std::snprintf(line, sizeof(line),
-                "TRANSLATE: first point set; click destination for vector");
+                "Choose vector endpoint");
         else if (haveClick1 && haveClick2)
             std::snprintf(line, sizeof(line),
-                "TRANSLATE vector: (%.1f, %.1f)",
-                click2.x - click1.x, click2.y - click1.y);
+                "Vector (%.1f, %.1f) units",
+                (click2.x - click1.x) / GRID_UNIT,
+                (click2.y - click1.y) / GRID_UNIT);
         else
             std::snprintf(line, sizeof(line),
-                "TRANSLATE: click start point, then destination");
+                "Choose vector start");
     } else if (mode == SCALE) {
         std::snprintf(line, sizeof(line),
-            "SCALE: %s +/- scale 0.10 (s=%.2f)",
-            haveCenter ? "center selected" : "click center", scaleValue);
+            "Scale %s (%.2f)",
+            haveCenter ? "at pivot" : "choose pivot", scaleValue);
     } else if (mode == ROTATE) {
         std::snprintf(line, sizeof(line),
-            "ROTATE: %s +/- angle 5 deg (angle=%.1f)",
-            haveCenter ? "center selected" : "click center", angleDegrees);
+            "Rotate %s (%.1f deg)",
+            haveCenter ? "at pivot" : "choose pivot", angleDegrees);
     } else {
         if (haveLine)
             if (verticalLine)
                 std::snprintf(line, sizeof(line),
-                    "REFLECT across vertical line x = %.3f", verticalX);
+                    "Mirror x = %.2f", (verticalX - axisX) / GRID_UNIT);
             else
                 std::snprintf(line, sizeof(line),
-                    "REFLECT across y = %.3fx + %.3f", lineSlope, lineIntercept);
+                    "Mirror y=%.2fx%+.2f", lineSlope,
+                    (lineSlope * axisX + lineIntercept - axisY) / GRID_UNIT);
         else
             std::snprintf(line, sizeof(line),
-                "REFLECT: click two points on the reflection line");
+                "Choose two mirror points");
     }
     const labui::Color accent = {0.24f, 0.78f, 0.94f, 1.0f};
     labui::beginOverlay(windowWidth, windowHeight);
-    labui::panel(12.0f, windowHeight - 116.0f, windowWidth - 24.0f,
-                 104.0f, accent);
-    labui::text(30.0f, windowHeight - 42.0f, "LAB 03  /  2D TRANSFORM STUDIO",
-                labui::Color{0.95f, 0.97f, 1.0f, 1.0f}, true);
-    labui::text(30.0f, windowHeight - 62.0f,
-                "Homogeneous matrices  |  original ABC vs transformed A'B'C'",
-                labui::Color{0.68f, 0.78f, 0.90f, 1.0f});
-    const float tabY = windowHeight - 104.0f;
-    const float tabWidth = std::min(170.0f, (windowWidth - 100.0f) / 4.0f);
-    labui::pill(30.0f, tabY, tabWidth, 24.0f, "1 TRANSLATE",
-                mode == TRANSLATE, accent);
-    labui::pill(38.0f + tabWidth, tabY, tabWidth, 24.0f, "2 SCALE",
-                mode == SCALE, accent);
-    labui::pill(46.0f + tabWidth * 2.0f, tabY, tabWidth, 24.0f, "3 ROTATE",
-                mode == ROTATE, accent);
-    labui::pill(54.0f + tabWidth * 3.0f, tabY, tabWidth, 24.0f, "4 REFLECT",
-                mode == REFLECT, accent);
+    labui::rectangle(0.0f, 0.0f, static_cast<float>(SIDEBAR_WIDTH),
+                     static_cast<float>(windowHeight),
+                     labui::Color{0.035f, 0.045f, 0.065f, 1.0f});
+    labui::rectangle(static_cast<float>(SIDEBAR_WIDTH - 2), 0.0f, 2.0f,
+                     static_cast<float>(windowHeight),
+                     labui::Color{0.15f, 0.72f, 0.68f, 1.0f});
+    labui::text(16.0f, windowHeight - 30.0f, "LAB 03",
+                labui::Color{0.93f, 0.97f, 1.0f, 1.0f}, true);
+    labui::text(16.0f, windowHeight - 49.0f, "2D GEOMETRIC TRANSFORMS",
+                labui::Color{0.64f, 0.72f, 0.82f, 1.0f});
+    labui::text(14.0f, windowHeight - 82.0f, "TRANSFORM",
+                labui::Color{0.47f, 0.59f, 0.71f, 1.0f});
 
-    labui::panel(12.0f, 12.0f, windowWidth - 24.0f, 88.0f, accent);
-    labui::text(30.0f, 76.0f, "CURRENT STEP",
-                labui::Color{0.56f, 0.68f, 0.82f, 1.0f});
-    labui::text(30.0f, 55.0f, line,
-                labui::Color{0.98f, 0.82f, 0.53f, 1.0f}, true);
-    labui::text(30.0f, 32.0f,
-                "Click to choose vector / pivot / mirror line   |   +/- adjust   |   R reset",
-                labui::Color{0.68f, 0.78f, 0.90f, 1.0f});
-    labui::rectangle(windowWidth - 275.0f, 30.0f, 10.0f, 10.0f,
-                     labui::Color{0.18f, 0.55f, 1.0f, 1.0f});
-    labui::text(windowWidth - 258.0f, 30.0f, "ABC original",
-                labui::Color{0.80f, 0.88f, 0.98f, 1.0f});
-    labui::rectangle(windowWidth - 150.0f, 30.0f, 10.0f, 10.0f,
-                     labui::Color{1.0f, 0.25f, 0.35f, 1.0f});
-    labui::text(windowWidth - 133.0f, 30.0f, "A'B'C'",
-                labui::Color{0.80f, 0.88f, 0.98f, 1.0f});
+    const float rowWidth = SIDEBAR_WIDTH - 28.0f;
+    const float rowHeight = 28.0f;
+    const float firstRowY = windowHeight - 126.0f;
+    labui::pill(14.0f, firstRowY, rowWidth, rowHeight, "T   TRANSLATE",
+                mode == TRANSLATE, accent);
+    labui::pill(14.0f, firstRowY - 36.0f, rowWidth, rowHeight,
+                "S   SCALE ABOUT CENTER", mode == SCALE, accent);
+    labui::pill(14.0f, firstRowY - 72.0f, rowWidth, rowHeight,
+                "R   ROTATE ABOUT CENTER", mode == ROTATE, accent);
+    labui::pill(14.0f, firstRowY - 108.0f, rowWidth, rowHeight,
+                "M   REFLECT / 2 CLICKS", mode == REFLECT, accent);
+
+    labui::divider(14.0f, windowHeight - 260.0f, rowWidth,
+                   labui::Color{0.20f, 0.27f, 0.36f, 0.9f});
+    labui::text(14.0f, windowHeight - 282.0f, "PARAMETERS",
+                labui::Color{0.47f, 0.59f, 0.71f, 1.0f});
+    char value[64];
+    std::snprintf(value, sizeof(value), "SCALE     %.2f", scaleValue);
+    labui::text(14.0f, windowHeight - 305.0f, value,
+                labui::Color{0.84f, 0.89f, 0.95f, 1.0f});
+    std::snprintf(value, sizeof(value), "ANGLE     %.1f deg", angleDegrees);
+    labui::text(14.0f, windowHeight - 326.0f, value,
+                labui::Color{0.84f, 0.89f, 0.95f, 1.0f});
+    labui::text(14.0f, windowHeight - 360.0f, "QUICK ACTIONS",
+                labui::Color{0.47f, 0.59f, 0.71f, 1.0f});
+    labui::text(14.0f, windowHeight - 382.0f, "+ / -  adjust parameter",
+                labui::Color{0.84f, 0.89f, 0.95f, 1.0f});
+    labui::text(14.0f, windowHeight - 402.0f, "R       reset scale / angle",
+                labui::Color{0.84f, 0.89f, 0.95f, 1.0f});
+    labui::text(14.0f, windowHeight - 422.0f, "Click canvas to set points",
+                labui::Color{0.84f, 0.89f, 0.95f, 1.0f});
+
+    labui::divider(14.0f, windowHeight - 444.0f, rowWidth,
+                   labui::Color{0.20f, 0.27f, 0.36f, 0.9f});
+    labui::text(14.0f, windowHeight - 466.0f, "VERTEX COORDINATES",
+                labui::Color{0.47f, 0.59f, 0.71f, 1.0f});
+    std::snprintf(value, sizeof(value), "A  (%.1f, %.1f)",
+                  (originalA.x - axisX) / GRID_UNIT,
+                  (originalA.y - axisY) / GRID_UNIT);
+    labui::text(14.0f, windowHeight - 489.0f, value,
+                labui::Color{0.84f, 0.89f, 0.95f, 1.0f});
+    std::snprintf(value, sizeof(value), "B  (%.1f, %.1f)",
+                  (originalB.x - axisX) / GRID_UNIT,
+                  (originalB.y - axisY) / GRID_UNIT);
+    labui::text(14.0f, windowHeight - 509.0f, value,
+                labui::Color{0.84f, 0.89f, 0.95f, 1.0f});
+    std::snprintf(value, sizeof(value), "C  (%.1f, %.1f)",
+                  (originalC.x - axisX) / GRID_UNIT,
+                  (originalC.y - axisY) / GRID_UNIT);
+    labui::text(14.0f, windowHeight - 529.0f, value,
+                labui::Color{0.84f, 0.89f, 0.95f, 1.0f});
+    labui::rectangle(14.0f, 54.0f, 9.0f, 9.0f,
+                     labui::Color{0.82f, 0.88f, 0.94f, 1.0f});
+    labui::text(30.0f, 54.0f, "ABC ORIGINAL",
+                labui::Color{0.84f, 0.89f, 0.95f, 1.0f});
+    labui::rectangle(14.0f, 34.0f, 9.0f, 9.0f,
+                     labui::Color{1.0f, 0.36f, 0.39f, 1.0f});
+    labui::text(30.0f, 34.0f, "A'B'C' TRANSFORMED",
+                labui::Color{0.84f, 0.89f, 0.95f, 1.0f});
+    labui::text(14.0f, 14.0f, line,
+                labui::Color{0.98f, 0.78f, 0.45f, 1.0f});
+
+    for (int unit = 1; axisX + unit * GRID_UNIT < windowWidth; ++unit) {
+        char label[16];
+        std::snprintf(label, sizeof(label), "%d", unit);
+        labui::centeredText(static_cast<float>(axisX + unit * GRID_UNIT - 10.0),
+                            static_cast<float>(axisY - 18.0), 20.0f, label,
+                            labui::Color{0.45f, 0.54f, 0.64f, 1.0f});
+    }
+    for (int unit = 1; axisX - unit * GRID_UNIT >= SIDEBAR_WIDTH; ++unit) {
+        char label[16];
+        std::snprintf(label, sizeof(label), "%d", -unit);
+        labui::centeredText(static_cast<float>(axisX - unit * GRID_UNIT - 10.0),
+                            static_cast<float>(axisY - 18.0), 20.0f, label,
+                            labui::Color{0.45f, 0.54f, 0.64f, 1.0f});
+    }
+    for (int unit = 1; axisY + unit * GRID_UNIT < windowHeight; ++unit) {
+        char label[16];
+        std::snprintf(label, sizeof(label), "%d", unit);
+        labui::text(static_cast<float>(axisX + 6.0),
+                    static_cast<float>(axisY + unit * GRID_UNIT - 4.0),
+                    label, labui::Color{0.45f, 0.54f, 0.64f, 1.0f});
+    }
+    for (int unit = 1; axisY - unit * GRID_UNIT >= 0; ++unit) {
+        char label[16];
+        std::snprintf(label, sizeof(label), "%d", -unit);
+        labui::text(static_cast<float>(axisX + 6.0),
+                    static_cast<float>(axisY - unit * GRID_UNIT - 4.0),
+                    label, labui::Color{0.45f, 0.54f, 0.64f, 1.0f});
+    }
     labui::endOverlay();
 
     glutSwapBuffers();
@@ -354,9 +445,22 @@ static void mouse(int button, int state, int x, int y)
 {
     if (button != GLUT_LEFT_BUTTON || state != GLUT_DOWN)
         return;
+    const int clickY = windowHeight - y;
+    const float firstRowY = windowHeight - 126.0f;
+    for (int row = 0; row < 4; ++row) {
+        const float rowY = firstRowY - 36.0f * row;
+        if (x >= 14 && x < SIDEBAR_WIDTH - 14 &&
+            clickY >= rowY && clickY <= rowY + 28.0f) {
+            mode = static_cast<Mode>(row + 1);
+            glutPostRedisplay();
+            return;
+        }
+    }
+    if (x < SIDEBAR_WIDTH)
+        return;
     // FreeGLUT reports y from the top; convert to Cartesian y from the bottom.
     Point p = { static_cast<double>(x),
-                static_cast<double>(windowHeight - y) };
+                static_cast<double>(clickY) };
 
     if (mode == SCALE || mode == ROTATE) {
         center = p;
