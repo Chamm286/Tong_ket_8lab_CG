@@ -66,7 +66,7 @@ dùng bảng này và chuỗi Ctrl+F tương ứng để mở đúng hàm. Bản
 | Cross / dot / back-face | 71, 78, 225 | `face.visible = Dot` |
 | Pixel depth / barycentric raster | 93, 115 | `void RasterizeTriangle` |
 | Vẽ từng mặt / sắp xếp sâu | 151, 229 | `void DrawFace` |
-| CPU frame / controls | 190, 299, 312, 323 | `void Display` |
+| CPU frame / controls | 190, 289, 302, 313 | `void Display` |
 
 ## Lab 7 — Shading CPU
 
@@ -75,8 +75,8 @@ dùng bảng này và chuỗi Ctrl+F tương ứng để mở đúng hàm. Bản
 | Vector math / Lambert và specular | 66, 70, 78, 91 | `Color illuminate` |
 | Lưu pixel và depth | 154 | `void storePixel` |
 | Barycentric shading | 167 | `void rasterizeTriangle` |
-| Sphere tessellation / mode UI | 230, 238, 303 | `void drawSphere` |
-| Callback / main | 373, 383, 401 | `void keyboard` |
+| Sphere tessellation | 230, 238 | `void drawSphere` |
+| Callback / main | 303, 363, 373, 391 | `void display` |
 
 ## Lab 8 — Chóp tam giác S.ABC
 
@@ -86,4 +86,4 @@ dùng bảng này và chuỗi Ctrl+F tương ứng để mở đúng hàm. Bản
 | Vector / rotation / normal | 53, 70, 84, 94 | `Vec3 Rotate` |
 | CPU depth / raster hóa tam giác | 114, 136, 183 | `void RasterizeTriangle` |
 | Back-face / Gouraud / frame | 222, 282, 285, 319 | `void Display` |
-| Input / main | 355, 368, 379 | `void Keyboard` |
+| Input / main | 345, 358, 369 | `void Keyboard` |

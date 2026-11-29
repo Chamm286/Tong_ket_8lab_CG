@@ -336,25 +336,15 @@ void display() {
         : g_mode == GOURAUD
             ? "Gouraud: shade vertices, then interpolate their colors"
             : "Phong-like: interpolate normals, illuminate each CPU pixel";
-    const labui::Color accent = {0.72f, 0.53f, 0.96f, 1.0f};
     labui::beginOverlay(g_width, g_height);
-    labui::panel(12.0f, g_height - 100.0f, g_width - 24.0f, 88.0f, accent);
-    labui::text(28.0f, g_height - 30.0f, "LAB 07  /  SHADING LAB",
+    labui::text(20.0f, g_height - 28.0f, "LAB 07  /  SHADING LAB",
                 labui::Color{0.95f, 0.97f, 1.0f, 1.0f}, true);
-    labui::text(28.0f, g_height - 52.0f, modeLabel,
+    labui::text(20.0f, g_height - 50.0f, modeLabel,
                 labui::Color{0.98f, 0.82f, 0.53f, 1.0f});
-    const float tabWidth = (g_width - 88.0f) / 3.0f;
-    labui::pill(28.0f, g_height - 88.0f, tabWidth, 22.0f,
-                "1 FLAT / LAMBERT", g_mode == FLAT_LAMBERT, accent);
-    labui::pill(36.0f + tabWidth, g_height - 88.0f, tabWidth, 22.0f,
-                "2 GOURAUD", g_mode == GOURAUD, accent);
-    labui::pill(44.0f + tabWidth * 2.0f, g_height - 88.0f, tabWidth, 22.0f,
-                "3 PHONG-LIKE", g_mode == TESSELLATED_PHONG, accent);
-    labui::panel(12.0f, 12.0f, g_width - 24.0f, 58.0f, accent);
-    labui::text(28.0f, 48.0f,
+    labui::text(20.0f, 18.0f,
                 "1 / 2 / 3: shading    Arrow keys: rotate    Esc: quit",
                 labui::Color{0.86f, 0.90f, 0.96f, 1.0f});
-    labui::text(28.0f, 28.0f,
+    labui::text(20.0f, 36.0f,
                 g_mode == TESSELLATED_PHONG
                     ? "CPU Phong-like approximation; fixed-pipeline lighting is not used."
                     : "CPU rasterization keeps the shading method visible and comparable.",

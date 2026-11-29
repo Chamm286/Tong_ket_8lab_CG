@@ -31,9 +31,9 @@ Tài liệu vấn đáp gộp: [docs/VAN_DAP_8_LABS.pdf](./docs/VAN_DAP_8_LABS.p
   để giả lập các thuật toán này.
 - Lab2 mở đầu bằng hai hình nghiên cứu hình học trên canvas sáng; nhấn `1`/`2` để vào clipping,
   `3`–`5` để chọn thuật toán tô và `0` để trở lại tranh mẫu. Lab3 dùng sidebar tối cùng mặt
-  phẳng Descartes có nhãn; Lab5 dùng viewport 3D gọn, lưới mesh không vẽ đường chéo tam giác,
-  có thể nhấn `H` để mở bảng điều khiển. Lưới/trục tham chiếu dùng chung có mũi tên và nhãn
-  XYZ, không thay thế thuật toán của từng lab.
+  phẳng Descartes có nhãn; Lab5–8 dùng viewport 3D với tiêu đề/chú thích gọn, Lab5 lưới mesh
+  không vẽ đường chéo tam giác. Lab5 có thể nhấn `H` để mở bảng điều khiển. Lưới/trục tham
+  chiếu dùng chung có mũi tên và nhãn XYZ, không thay thế thuật toán của từng lab.
 - Giao diện và lưới tham chiếu dùng chung nằm trong [common/lab_ui.h](./common/lab_ui.h);
   chúng không thay thế thuật toán hình học, raster, khử khuất hay tô bóng.
 

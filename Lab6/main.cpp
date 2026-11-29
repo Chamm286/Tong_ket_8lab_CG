@@ -264,25 +264,15 @@ void Display() {
     const char* modeLabel = gMode == 1 ? "CPU back-face: normal dot view"
                             : gMode == 2 ? "CPU depth buffer: per-pixel"
                                          : "Painter: sort far faces first";
-    const labui::Color accent = {0.35f, 0.75f, 0.96f, 1.0f};
     labui::beginOverlay(gWidth, gHeight);
-    labui::panel(12.0f, gHeight - 108.0f, gWidth - 24.0f, 96.0f, accent);
-    labui::text(28.0f, gHeight - 34.0f, "LAB 06  /  HIDDEN-SURFACE STUDIO",
+    labui::text(20.0f, gHeight - 28.0f, "LAB 06  /  HIDDEN-SURFACE STUDIO",
                 labui::Color{0.95f, 0.97f, 1.0f, 1.0f}, true);
-    labui::text(28.0f, gHeight - 56.0f, modeLabel,
+    labui::text(20.0f, gHeight - 50.0f, modeLabel,
                 labui::Color{0.98f, 0.82f, 0.53f, 1.0f});
-    const float tabWidth = (gWidth - 88.0f) / 3.0f;
-    labui::pill(28.0f, gHeight - 99.0f, tabWidth, 22.0f,
-                "1 BACK-FACE", gMode == 1, accent);
-    labui::pill(36.0f + tabWidth, gHeight - 99.0f, tabWidth, 22.0f,
-                "2 DEEP-BUFFER", gMode == 2, accent);
-    labui::pill(44.0f + tabWidth * 2.0f, gHeight - 99.0f, tabWidth, 22.0f,
-                "3 DEEP-SORT", gMode == 3, accent);
-    labui::panel(12.0f, 12.0f, gWidth - 24.0f, 58.0f, accent);
-    labui::text(28.0f, 48.0f,
+    labui::text(20.0f, 18.0f,
                 "1 / 2 / 3: algorithm    Arrow keys: rotate    R: reset",
                 labui::Color{0.86f, 0.90f, 0.96f, 1.0f});
-    labui::text(28.0f, 28.0f,
+    labui::text(20.0f, 36.0f,
                 "All visibility and depth decisions are computed on the CPU.",
                 labui::Color{0.62f, 0.73f, 0.87f, 1.0f});
     labui::endOverlay();
