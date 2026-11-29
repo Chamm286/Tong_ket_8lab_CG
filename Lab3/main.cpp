@@ -204,11 +204,28 @@ static void display()
     glClear(GL_COLOR_BUFFER_BIT);
 
     glPointSize(1.0f);
-    glColor3f(0.10f, 0.15f, 0.22f);
+    glColor3f(0.17f, 0.22f, 0.29f);
     glBegin(GL_POINTS);
     for (int x = 12; x < windowWidth; x += 24)
         for (int y = 12; y < windowHeight; y += 24)
             glVertex2i(x, y);
+    glEnd();
+
+    glColor3f(0.30f, 0.35f, 0.42f);
+    glBegin(GL_POINTS);
+    for (int x = 0; x < windowWidth; x += 48)
+        for (int y = 0; y < windowHeight; ++y)
+            glVertex2i(x, y);
+    for (int y = 0; y < windowHeight; y += 48)
+        for (int x = 0; x < windowWidth; ++x)
+            glVertex2i(x, y);
+    glEnd();
+    glColor3f(0.55f, 0.61f, 0.69f);
+    glBegin(GL_POINTS);
+    for (int x = 0; x < windowWidth; ++x)
+        glVertex2i(x, windowHeight / 2);
+    for (int y = 0; y < windowHeight; ++y)
+        glVertex2i(windowWidth / 2, y);
     glEnd();
 
     glColor3f(0.18f, 0.55f, 1.0f);

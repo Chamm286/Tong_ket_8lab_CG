@@ -29,8 +29,10 @@ Tài liệu vấn đáp gộp: [docs/VAN_DAP_8_LABS.pdf](./docs/VAN_DAP_8_LABS.p
 - Lab 5 tự sinh lưới tam giác cho các vật thể và mặt Bezier.
 - Lab 6–8 quản lý depth/shading trong các bộ đệm CPU; không bật OpenGL depth test hay culling
   để giả lập các thuật toán này.
-- Giao diện dùng chung nằm trong [common/lab_ui.h](./common/lab_ui.h); phần UI không tham gia
-  vào tính toán hình học.
+- Các viewport 2D dùng giấy ô ly/đường trục tương phản cao; viewport 3D dùng lưới phối cảnh
+  và ba trục màu như các ảnh bài đã nộp. Đây chỉ là lớp tham chiếu trực quan.
+- Giao diện và lưới tham chiếu dùng chung nằm trong [common/lab_ui.h](./common/lab_ui.h);
+  chúng không thay thế thuật toán hình học, raster, khử khuất hay tô bóng.
 
 ## Build trên Windows
 

@@ -281,8 +281,28 @@ void drawSphere() {
     }
 }
 
+void drawReferenceGrid() {
+    const float nearPlane = 0.1f;
+    const float focal = 0.92f * static_cast<float>(std::min(g_width, g_height));
+    const float halfHeight = nearPlane * static_cast<float>(g_height) /
+                             (2.0f * focal);
+    const float halfWidth = nearPlane * static_cast<float>(g_width) /
+                            (2.0f * focal);
+    glMatrixMode(GL_PROJECTION);
+    glLoadIdentity();
+    glFrustum(-halfWidth, halfWidth, -halfHeight, halfHeight,
+              nearPlane, 100.0f);
+    glMatrixMode(GL_MODELVIEW);
+    glLoadIdentity();
+    glTranslatef(0.0f, 0.0f, -kCameraZ);
+    glRotatef(g_rotateX + 35.0f, 1.0f, 0.0f, 0.0f);
+    glRotatef(g_rotateY, 0.0f, 1.0f, 0.0f);
+    labui::referenceGrid(5.5f, -1.18f, 0.5f);
+}
+
 void display() {
     glClear(GL_COLOR_BUFFER_BIT);
+    drawReferenceGrid();
     const std::size_t pixelCount = static_cast<std::size_t>(g_width) *
         static_cast<std::size_t>(g_height);
     g_depth.assign(pixelCount, std::numeric_limits<float>::infinity());

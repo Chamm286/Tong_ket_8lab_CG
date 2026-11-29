@@ -804,11 +804,11 @@ static void drawPreview()
     s.x2 = g_hoverX;
     s.y2 = g_hoverY;
 
-    drawShapeColored(s, makeColor(0.80f, 0.90f, 1.00f, 0.55f), 1.5f);
+    drawShapeColored(s, makeColor(0.12f, 0.32f, 0.52f, 0.70f), 1.5f);
 
     if (s.type == SHAPE_CIRCLE || s.type == SHAPE_ELLIPSE)
     {
-        glColor4f(0.70f, 0.80f, 1.00f, 0.30f);
+        glColor4f(0.25f, 0.40f, 0.56f, 0.45f);
         glPointSize(1.0f);
         drawLineBresenham(s.x1, s.y1, s.x2, s.y2);
         flushPixels();
@@ -824,7 +824,7 @@ static void drawGrid()
         return;
 
     glPointSize(1.0f);
-    glColor4f(0.13f, 0.20f, 0.30f, 0.35f);
+    glColor4f(0.86f, 0.89f, 0.93f, 0.82f);
 
     for (int x = 0; x < canvasW; x += 40)
         drawLineBresenham(x, 0, x, canvasH - 1);
@@ -837,7 +837,7 @@ static void drawGrid()
     int ax = canvasW / 2;
     int ay = canvasH / 2;
 
-    glColor4f(0.28f, 0.48f, 0.68f, 0.55f);
+    glColor4f(0.48f, 0.57f, 0.67f, 0.90f);
     drawLineBresenham(ax, 0, ax, canvasH - 1);
     drawLineBresenham(0, ay, canvasW - 1, ay);
     flushPixels();
@@ -1160,7 +1160,7 @@ static void layoutUI()
 static void display()
 {
     glViewport(0, 0, winW, winH);
-    glClearColor(0.010f, 0.015f, 0.030f, 1.0f);
+    glClearColor(0.025f, 0.035f, 0.055f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT);
 
     glDisable(GL_DEPTH_TEST);
@@ -1179,7 +1179,7 @@ static void display()
     glLoadIdentity();
 
     fillRect(0.0f, 0.0f, (float)canvasW, (float)canvasH,
-             makeColor(0.008f, 0.012f, 0.024f, 1.0f));
+             makeColor(0.985f, 0.990f, 0.997f, 1.0f));
 
     drawGrid();
     drawShapes();

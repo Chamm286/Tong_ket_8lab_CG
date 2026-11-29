@@ -470,6 +470,24 @@ static bool loadPolygon(const char* path) {
 static void display() {
     glClear(GL_COLOR_BUFFER_BIT);
 
+    // A light plotting grid recalls the submitted clipping/fill exercises.
+    glPointSize(1.0f);
+    glColor3f(0.91f, 0.93f, 0.96f);
+    glBegin(GL_POINTS);
+    for (int x = PANEL_W + 16; x < W; x += 32) {
+        for (int y = 16; y < H; y += 32) {
+            glVertex2i(x, y);
+        }
+    }
+    glColor3f(0.73f, 0.78f, 0.84f);
+    for (int x = PANEL_W + 16; x < W; ++x) {
+        glVertex2i(x, H / 2);
+    }
+    for (int y = 0; y < H; ++y) {
+        glVertex2i((PANEL_W + W) / 2, y);
+    }
+    glEnd();
+
     const labui::Color accent = {1.0f, 0.40f, 0.66f, 1.0f};
     labui::beginOverlay(W, H);
     labui::panel(8.0f, 8.0f, PANEL_W - 16.0f, H - 16.0f, accent);
@@ -550,7 +568,7 @@ static void display() {
         linePoints(gPolygon[i].x, gPolygon[i].y,
                    gPolygon[(i + 1) % gPolygon.size()].x,
                    gPolygon[(i + 1) % gPolygon.size()].y);
-    glColor3f(1.0f, 0.63f, 0.80f);
+    glColor3f(0.78f, 0.16f, 0.40f);
     glBegin(GL_POINTS);
     for (std::size_t i = 0; i < gBatch.size(); ++i)
         glVertex2i(gBatch[i].x, gBatch[i].y);
@@ -574,7 +592,7 @@ static void display() {
         else
             putPixel(gA.x, gA.y);
     }
-    glColor3f(0.9f, 0.9f, 0.9f);
+    glColor3f(0.18f, 0.26f, 0.36f);
     glBegin(GL_POINTS);
     for (std::size_t i = 0; i < gBatch.size(); ++i)
         glVertex2i(gBatch[i].x, gBatch[i].y);
@@ -590,7 +608,7 @@ static void display() {
         if (visible) {
             gBatch.clear();
             linePoints(q1.x, q1.y, q2.x, q2.y);
-            glColor3f(0.25f, 0.92f, 0.72f);
+            glColor3f(0.05f, 0.58f, 0.38f);
             glBegin(GL_POINTS);
             for (std::size_t i = 0; i < gBatch.size(); ++i)
                 glVertex2i(gBatch[i].x, gBatch[i].y);
@@ -686,7 +704,7 @@ int main(int argc, char** argv) {
     glutInitDisplayMode(GLUT_DOUBLE | GLUT_RGBA);
     glutInitWindowSize(W, H);
     glutCreateWindow("Lab 2 - Clipping and Fill");
-    glClearColor(0.025f, 0.035f, 0.060f, 1.0f);
+    glClearColor(0.985f, 0.990f, 0.997f, 1.0f);
     glDisable(GL_DEPTH_TEST);
 
     gFillGrid.assign(W * H, 0);

@@ -110,6 +110,51 @@ inline void pill(float x, float y, float width, float height,
     centeredText(x, y + (height - 10.0f) * 0.5f, width, label, labelColor);
 }
 
+// Draw a restrained graph-paper floor and RGB coordinate axes in the current
+// 3D view; this is viewport decoration, independent of each lab's algorithm.
+inline void referenceGrid(float extent = 6.0f, float planeY = -1.15f,
+                          float spacing = 0.5f) {
+    if (extent <= 0.0f || spacing <= 0.0f) {
+        return;
+    }
+
+    glPushAttrib(GL_ENABLE_BIT | GL_CURRENT_BIT | GL_LINE_BIT | GL_LIGHTING_BIT);
+    glDisable(GL_LIGHTING);
+    glDisable(GL_TEXTURE_2D);
+    glDisable(GL_BLEND);
+    glLineWidth(1.0f);
+
+    const int steps = static_cast<int>(std::floor(extent / spacing));
+    glBegin(GL_LINES);
+    for (int i = -steps; i <= steps; ++i) {
+        if (i == 0) {
+            continue;
+        }
+        const float position = static_cast<float>(i) * spacing;
+        const bool major = (i % 2) == 0;
+        const float shade = major ? 0.20f : 0.12f;
+        glColor3f(shade, shade + 0.025f, shade + 0.055f);
+
+        glVertex3f(position, planeY, -extent);
+        glVertex3f(position, planeY, extent);
+        glVertex3f(-extent, planeY, position);
+        glVertex3f(extent, planeY, position);
+    }
+
+    glColor3f(0.90f, 0.25f, 0.30f);
+    glVertex3f(-extent, planeY + 0.002f, 0.0f);
+    glVertex3f(extent, planeY + 0.002f, 0.0f);
+    glColor3f(0.25f, 0.84f, 0.40f);
+    glVertex3f(0.0f, planeY, 0.0f);
+    glVertex3f(0.0f, planeY + 2.0f, 0.0f);
+    glColor3f(0.25f, 0.48f, 0.96f);
+    glVertex3f(0.0f, planeY + 0.002f, -extent);
+    glVertex3f(0.0f, planeY + 0.002f, extent);
+    glEnd();
+
+    glPopAttrib();
+}
+
 // Draw a Lab4-inspired 2D overlay without changing the lab's raster algorithms.
 inline void beginOverlay(int width, int height) {
     glPushAttrib(GL_ENABLE_BIT | GL_CURRENT_BIT | GL_COLOR_BUFFER_BIT);

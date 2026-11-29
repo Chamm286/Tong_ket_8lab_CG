@@ -168,6 +168,25 @@ void DrawFace(const Face& face, const std::array<Vec3, 8>& transformed,
                       face.color, useDepth);
 }
 
+void drawReferenceGrid() {
+    const float nearPlane = 0.1f;
+    const float focal = 0.88f * static_cast<float>(std::min(gWidth, gHeight));
+    const float halfHeight = nearPlane * static_cast<float>(gHeight) /
+                             (2.0f * focal);
+    const float halfWidth = nearPlane * static_cast<float>(gWidth) /
+                            (2.0f * focal);
+    glMatrixMode(GL_PROJECTION);
+    glLoadIdentity();
+    glFrustum(-halfWidth, halfWidth, -halfHeight, halfHeight,
+              nearPlane, 100.0f);
+    glMatrixMode(GL_MODELVIEW);
+    glLoadIdentity();
+    glTranslatef(0.0f, 0.0f, -4.5f);
+    glRotatef(gAngleX, 1.0f, 0.0f, 0.0f);
+    glRotatef(gAngleY, 0.0f, 1.0f, 0.0f);
+    labui::referenceGrid(5.5f, -1.25f, 0.5f);
+}
+
 void Display() {
     const std::size_t pixelCount = static_cast<std::size_t>(gWidth) * gHeight;
     gPixels.assign(pixelCount, Pixel{15, 19, 29});
@@ -221,6 +240,7 @@ void Display() {
     glDisable(GL_CULL_FACE);
     glClearColor(15.0f / 255.0f, 19.0f / 255.0f, 29.0f / 255.0f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT);
+    drawReferenceGrid();
     glMatrixMode(GL_PROJECTION);
     glLoadIdentity();
     glOrtho(0.0, gWidth, 0.0, gHeight, -1.0, 1.0);
